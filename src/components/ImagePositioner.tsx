@@ -25,6 +25,7 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
   const [showGrid, setShowGrid] = useState(true)
   const [zoom, setZoom] = useState(1)
   const [image2Opacity, setImage2Opacity] = useState(0.5)
+  const [isFullscreen, setIsFullscreen] = useState(false)
   
   const containerRef = useRef<HTMLDivElement>(null)
   const img1Ref = useRef<HTMLImageElement>(null)
@@ -218,22 +219,211 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
           >
             Center Images
           </button>
+          
+          <button
+            onClick={() => setIsFullscreen(!isFullscreen)}
+            className={`px-4 py-2 rounded font-medium transition-colors ${
+              isFullscreen 
+                ? 'bg-red-600 text-white hover:bg-red-700' 
+                : 'bg-blue-600 text-white hover:bg-blue-700'
+            }`}
+          >
+            {isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
+          </button>
         </div>
       </div>
 
-      {/* Positioning Area */}
-      <div 
-        className="relative bg-gray-900 rounded-lg overflow-hidden border border-gray-600"
-      >
-        <div
-          ref={containerRef}
-          className="relative w-full h-[600px] cursor-move"
-          onMouseMove={handleMouseMove}
-          onMouseDown={(e) => handleMouseDown(e)}
-          onMouseUp={handleMouseUp}
-          onMouseLeave={handleMouseUp}
-          style={{ overflow: 'hidden' }}
+      {/* Fullscreen Overlay */}
+      {isFullscreen && (
+        <div className="fixed inset-0 bg-gray-900 z-50 flex flex-col">
+          {/* Fullscreen Header */}
+          <div className="flex justify-between items-center p-4 bg-gray-800 border-b border-gray-600">
+            <h3 className="text-xl font-semibold text-gray-100">
+              Fullscreen Positioning Mode
+            </h3>
+            <button
+              onClick={() => setIsFullscreen(false)}
+              className="px-4 py-2 bg-red-600 text-white rounded font-medium hover:bg-red-700 transition-colors"
+            >
+              Exit Fullscreen
+            </button>
+          </div>
+          
+          {/* Fullscreen Controls */}
+          <div className="flex flex-wrap gap-4 justify-center items-center p-4 bg-gray-700 border-b border-gray-600">
+            <div className="flex items-center gap-3">
+              <label className="text-gray-300 text-sm font-medium">
+                Zoom:
+              </label>
+              <input
+                type="range"
+                min="0.1"
+                max="3"
+                step="0.1"
+                value={zoom}
+                onChange={(e) => setZoom(parseFloat(e.target.value))}
+                className="w-24 h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer"
+              />
+              <span className="text-gray-300 text-sm w-12">
+                {Math.round(zoom * 100)}%
+              </span>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              <label className="text-gray-300 text-sm font-medium">
+                Image 2 Opacity:
+              </label>
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.1"
+                value={image2Opacity}
+                onChange={(e) => setImage2Opacity(parseFloat(e.target.value))}
+                className="w-24 h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer"
+              />
+              <span className="text-gray-300 text-sm w-12">
+                {Math.round(image2Opacity * 100)}%
+              </span>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              <label className="text-gray-300 text-sm font-medium">
+                Grid:
+              </label>
+              <button
+                onClick={() => setShowGrid(!showGrid)}
+                className={`px-3 py-1 rounded text-sm font-medium transition-colors ${
+                  showGrid 
+                    ? 'bg-blue-600 text-white' 
+                    : 'bg-gray-600 text-gray-300 hover:bg-gray-500'
+                }`}
+              >
+                {showGrid ? 'Hide' : 'Show'}
+              </button>
+            </div>
+            
+            <button
+              onClick={resetPositions}
+              className="px-4 py-2 bg-gray-600 text-white rounded font-medium hover:bg-gray-500 transition-colors"
+            >
+              Center Images
+            </button>
+          </div>
+          
+          {/* Fullscreen Positioning Area */}
+          <div className="flex-1 relative bg-gray-900 overflow-hidden">
+            <div
+              ref={containerRef}
+              className="relative w-full h-full cursor-move"
+              onMouseMove={handleMouseMove}
+              onMouseDown={(e) => handleMouseDown(e)}
+              onMouseUp={handleMouseUp}
+              onMouseLeave={handleMouseUp}
+              style={{ overflow: 'hidden' }}
+            >
+              {/* Grid Background */}
+              {showGrid && (
+                <div 
+                  className="absolute inset-0 opacity-20"
+                  style={{
+                    backgroundImage: `
+                      linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)
+                    `,
+                    backgroundSize: `${20 * zoom}px ${20 * zoom}px`
+                  }}
+                />
+              )}
+              
+              {/* Image 1 (Base Image) */}
+              <div
+                className={`absolute cursor-move select-none ${
+                  isDragging === 'image1' ? 'z-20' : 'z-10'
+                }`}
+                style={{
+                  transform: `translate(${position1.x}px, ${position1.y}px) scale(${zoom})`,
+                  transformOrigin: 'center'
+                }}
+                onMouseDown={(e) => {
+                  e.stopPropagation()
+                  handleMouseDown(e, 'image1')
+                }}
+              >
+                {/* Image 1 Label - Inside the same div as the image */}
+                <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 z-30">
+                  <div className="bg-blue-600 text-white px-2 py-1 rounded text-xs font-medium shadow-lg whitespace-nowrap">
+                    Image 1 (Base)
+                  </div>
+                </div>
+                
+                <div className="relative">
+                  <img
+                    ref={img1Ref}
+                    src={image1.url}
+                    alt={image1.name}
+                    className="max-w-xs max-h-48 object-contain rounded shadow-lg border-2 border-blue-400"
+                    draggable={false}
+                  />
+                </div>
+              </div>
+              
+              {/* Image 2 (Overlay Image) */}
+              <div
+                className={`absolute cursor-move select-none ${
+                  isDragging === 'image2' ? 'z-20' : 'z-10'
+                }`}
+                style={{
+                  transform: `translate(${position2.x}px, ${position2.y}px) scale(${zoom})`,
+                  transformOrigin: 'center',
+                  opacity: image2Opacity
+                }}
+                onMouseDown={(e) => {
+                  e.stopPropagation()
+                  handleMouseDown(e, 'image2')
+                }}
+              >
+                {/* Image 2 Label - Inside the same div as the image */}
+                <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 z-30">
+                  <div className="bg-green-600 text-white px-2 py-1 rounded text-xs font-medium shadow-lg whitespace-nowrap">
+                    Image 2 (Overlay) - {Math.round(image2Opacity * 100)}%
+                  </div>
+                </div>
+                
+                <div className="relative">
+                  <img
+                    ref={img2Ref}
+                    src={image2.url}
+                    alt={image2.name}
+                    className="max-w-xs max-h-48 object-contain rounded shadow-lg border-2 border-green-400"
+                    draggable={false}
+                  />
+                </div>
+              </div>
+              
+              {/* Instructions */}
+              <div className="absolute bottom-4 left-4 bg-black/50 text-white px-3 py-2 rounded text-sm">
+                Drag images individually or drag empty space to move both • Adjust opacity for precise placement • Use Alt+scroll to zoom
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Normal Positioning Area */}
+      {!isFullscreen && (
+        <div 
+          className="relative bg-gray-900 rounded-lg overflow-hidden border border-gray-600"
         >
+          <div
+            ref={containerRef}
+            className="relative w-full h-[600px] cursor-move"
+            onMouseMove={handleMouseMove}
+            onMouseDown={(e) => handleMouseDown(e)}
+            onMouseUp={handleMouseUp}
+            onMouseLeave={handleMouseUp}
+            style={{ overflow: 'hidden' }}
+          >
           {/* Grid Background */}
           {showGrid && (
             <div 
@@ -319,7 +509,7 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
           </div>
         </div>
       </div>
-      
+      )}
     </div>
   )
 }
