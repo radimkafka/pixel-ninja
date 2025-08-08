@@ -24,6 +24,7 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
   const [dragOffset, setDragOffset] = useState<Position>({ x: 0, y: 0 })
   const [showGrid, setShowGrid] = useState(true)
   const [zoom, setZoom] = useState(1)
+  const [image2Opacity, setImage2Opacity] = useState(0.5)
   
   const containerRef = useRef<HTMLDivElement>(null)
   const img1Ref = useRef<HTMLImageElement>(null)
@@ -35,6 +36,7 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
       setPosition1({ x: 0, y: 0 })
       setPosition2({ x: 0, y: 0 })
       setZoom(1)
+      setImage2Opacity(0.5)
     }
   }, [image1, image2])
 
@@ -122,6 +124,24 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
           
           <div className="flex items-center gap-3">
             <label className="text-gray-300 text-sm font-medium">
+              Image 2 Opacity:
+            </label>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.1"
+              value={image2Opacity}
+              onChange={(e) => setImage2Opacity(parseFloat(e.target.value))}
+              className="w-24 h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer"
+            />
+            <span className="text-gray-300 text-sm w-12">
+              {Math.round(image2Opacity * 100)}%
+            </span>
+          </div>
+          
+          <div className="flex items-center gap-3">
+            <label className="text-gray-300 text-sm font-medium">
               Grid:
             </label>
             <button
@@ -175,7 +195,7 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
             />
           )}
           
-          {/* Image 1 */}
+          {/* Image 1 (Base Image) */}
           <div
             className={`absolute cursor-move select-none ${
               isDragging === 'image1' ? 'z-20' : 'z-10'
@@ -195,19 +215,20 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
                 draggable={false}
               />
               <div className="absolute top-2 left-2 bg-blue-600 text-white px-2 py-1 rounded text-xs font-medium">
-                Image 1
+                Image 1 (Base)
               </div>
             </div>
           </div>
           
-          {/* Image 2 */}
+          {/* Image 2 (Overlay Image) */}
           <div
             className={`absolute cursor-move select-none ${
               isDragging === 'image2' ? 'z-20' : 'z-10'
             }`}
             style={{
               transform: `translate(${position2.x}px, ${position2.y}px) scale(${zoom})`,
-              transformOrigin: 'center'
+              transformOrigin: 'center',
+              opacity: image2Opacity
             }}
             onMouseDown={(e) => handleMouseDown(e, 'image2')}
           >
@@ -220,14 +241,17 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
                 draggable={false}
               />
               <div className="absolute top-2 left-2 bg-green-600 text-white px-2 py-1 rounded text-xs font-medium">
-                Image 2
+                Image 2 (Overlay)
+              </div>
+              <div className="absolute top-2 right-2 bg-green-600 text-white px-2 py-1 rounded text-xs font-medium">
+                {Math.round(image2Opacity * 100)}%
               </div>
             </div>
           </div>
           
           {/* Instructions */}
           <div className="absolute bottom-4 left-4 bg-black/50 text-white px-3 py-2 rounded text-sm">
-            Drag images to align them • Use zoom to see details • Toggle grid for reference
+            Drag images to align • Adjust opacity for precise placement • Use zoom for details
           </div>
         </div>
       </div>
@@ -246,6 +270,17 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
             X: {Math.round(position2.x)}px, Y: {Math.round(position2.y)}px
           </div>
         </div>
+      </div>
+      
+      {/* Alignment Tips */}
+      <div className="mt-4 p-4 bg-blue-900/20 border border-blue-600/30 rounded-lg">
+        <h4 className="text-blue-400 font-medium mb-2">Alignment Tips:</h4>
+        <ul className="text-gray-300 text-sm space-y-1">
+          <li>• Use the opacity slider to make Image 2 transparent for precise alignment</li>
+          <li>• Zoom in to see fine details and align pixel-perfect</li>
+          <li>• Toggle the grid for reference lines</li>
+          <li>• Image 1 is the base, Image 2 is the overlay</li>
+        </ul>
       </div>
     </div>
   )
