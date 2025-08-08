@@ -61,6 +61,32 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
     onImagesPositioned(image1, image2, position1, position2)
   }, [image1, image2, position1, position2, onImagesPositioned])
 
+  // Add wheel event listener to prevent page scrolling
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container) return
+
+    const handleWheelEvent = (e: WheelEvent) => {
+      e.preventDefault()
+      e.stopPropagation()
+      
+      // Only zoom when Alt is held down
+      if (e.altKey) {
+        const delta = e.deltaY > 0 ? -0.1 : 0.1
+        const newZoom = Math.max(0.1, Math.min(3, zoom + delta))
+        setZoom(newZoom)
+      }
+      
+      return false
+    }
+
+    container.addEventListener('wheel', handleWheelEvent, { passive: false })
+    
+    return () => {
+      container.removeEventListener('wheel', handleWheelEvent)
+    }
+  }, [zoom])
+
   const handleMouseDown = (e: React.MouseEvent, image: 'image1' | 'image2') => {
     e.preventDefault()
     setIsDragging(image)
@@ -177,13 +203,16 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
       </div>
 
       {/* Positioning Area */}
-      <div className="relative bg-gray-900 rounded-lg overflow-hidden border border-gray-600">
+      <div 
+        className="relative bg-gray-900 rounded-lg overflow-hidden border border-gray-600"
+      >
         <div
           ref={containerRef}
           className="relative w-full h-[600px] cursor-move"
           onMouseMove={handleMouseMove}
           onMouseUp={handleMouseUp}
           onMouseLeave={handleMouseUp}
+          style={{ overflow: 'hidden' }}
         >
           {/* Grid Background */}
           {showGrid && (
