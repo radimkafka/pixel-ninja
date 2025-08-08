@@ -1,34 +1,40 @@
 import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import { ImageUpload } from './components/ImageUpload'
 import './App.css'
 
+interface ImageFile {
+  file: File
+  url: string
+  name: string
+}
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [image1, setImage1] = useState<ImageFile | null>(null)
+  const [image2, setImage2] = useState<ImageFile | null>(null)
+
+  const handleImagesSelected = (img1: ImageFile | null, img2: ImageFile | null) => {
+    setImage1(img1)
+    setImage2(img2)
+  }
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+    <div className="app">
+      <header className="app-header">
+        <h1>Image Comparison Tool</h1>
+        <p>Upload two images to compare them pixel by pixel</p>
+      </header>
+      
+      <main className="app-main">
+        <ImageUpload onImagesSelected={handleImagesSelected} />
+        
+        {image1 && image2 && (
+          <div className="comparison-ready">
+            <h3>✅ Both images uploaded! Ready for comparison.</h3>
+            <p>Next step: Add comparison functionality</p>
+          </div>
+        )}
+      </main>
+    </div>
   )
 }
 
