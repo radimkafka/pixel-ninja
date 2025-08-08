@@ -6,9 +6,16 @@ interface ImageFile {
   name: string
 }
 
+interface Position {
+  x: number
+  y: number
+}
+
 interface ImageComparisonProps {
   image1: ImageFile | null
   image2: ImageFile | null
+  position1?: Position
+  position2?: Position
 }
 
 interface ComparisonResult {
@@ -18,7 +25,7 @@ interface ComparisonResult {
   differentPixels: number
 }
 
-export function ImageComparison({ image1, image2 }: ImageComparisonProps) {
+export function ImageComparison({ image1, image2, position1 = { x: 0, y: 0 }, position2 = { x: 0, y: 0 } }: ImageComparisonProps) {
   const [isComparing, setIsComparing] = useState(false)
   const [comparisonResult, setComparisonResult] = useState<ComparisonResult | null>(null)
   const [tolerance, setTolerance] = useState(10)
@@ -51,20 +58,26 @@ export function ImageComparison({ image1, image2 }: ImageComparisonProps) {
         })
       ])
 
-      // Get the larger dimensions to accommodate both images
-      const maxWidth = Math.max(img1.width, img2.width)
-      const maxHeight = Math.max(img1.height, img2.height)
+      // Calculate canvas size based on positioned images
+      const maxWidth = Math.max(
+        img1.width + Math.abs(position1.x),
+        img2.width + Math.abs(position2.x)
+      )
+      const maxHeight = Math.max(
+        img1.height + Math.abs(position1.y),
+        img2.height + Math.abs(position2.y)
+      )
       
       // Set canvas size
       canvas.width = maxWidth
       canvas.height = maxHeight
 
-      // Draw both images to get their pixel data
-      ctx.drawImage(img1, 0, 0)
+      // Draw both images at their positioned locations
+      ctx.drawImage(img1, position1.x, position1.y)
       const imageData1 = ctx.getImageData(0, 0, maxWidth, maxHeight)
       
       ctx.clearRect(0, 0, maxWidth, maxHeight)
-      ctx.drawImage(img2, 0, 0)
+      ctx.drawImage(img2, position2.x, position2.y)
       const imageData2 = ctx.getImageData(0, 0, maxWidth, maxHeight)
 
       // Compare pixels
@@ -164,7 +177,7 @@ export function ImageComparison({ image1, image2 }: ImageComparisonProps) {
     if (image1 && image2) {
       resetComparison()
     }
-  }, [image1, image2])
+  }, [image1, image2, position1, position2])
 
   if (!image1 || !image2) {
     return null
@@ -176,6 +189,27 @@ export function ImageComparison({ image1, image2 }: ImageComparisonProps) {
         <h3 className="text-xl font-semibold text-gray-100 mb-4 text-center">
           Pixel-by-Pixel Comparison
         </h3>
+        
+        {/* Position Info */}
+        <div className="mb-4 p-3 bg-gray-700 rounded-lg">
+          <div className="text-center text-gray-300 text-sm mb-2">
+            Comparing images with positioning:
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-center">
+            <div>
+              <div className="text-blue-400 font-medium">Image 1</div>
+              <div className="text-gray-300 text-xs">
+                Position: ({Math.round(position1.x)}, {Math.round(position1.y)})
+              </div>
+            </div>
+            <div>
+              <div className="text-green-400 font-medium">Image 2</div>
+              <div className="text-gray-300 text-xs">
+                Position: ({Math.round(position2.x)}, {Math.round(position2.y)})
+              </div>
+            </div>
+          </div>
+        </div>
         
         {/* Controls */}
         <div className="flex flex-wrap gap-4 justify-center items-center mb-6 p-4 bg-gray-700 rounded-lg">
