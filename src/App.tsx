@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ImageUpload } from './components/ImageUpload'
 import { ImageDisplay } from './components/ImageDisplay'
+import { ImageComparison } from './components/ImageComparison'
 
 interface ImageFile {
   file: File
@@ -39,6 +40,9 @@ function App() {
               </h3>
             </div>
             <ImageDisplay image1={image1} image2={image2} />
+            <div className="border-t border-gray-600">
+              <ImageComparison image1={image1} image2={image2} />
+            </div>
           </>
         )}
       </main>
