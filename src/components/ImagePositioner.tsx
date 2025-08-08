@@ -218,9 +218,19 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
                 className="max-w-xs max-h-48 object-contain rounded shadow-lg border-2 border-blue-400"
                 draggable={false}
               />
-              <div className="absolute top-2 left-2 bg-blue-600 text-white px-2 py-1 rounded text-xs font-medium">
-                Image 1 (Base)
-              </div>
+            </div>
+          </div>
+          
+          {/* Image 1 Label - Outside the image */}
+          <div
+            className="absolute z-30"
+            style={{
+              transform: `translate(${position1.x}px, ${position1.y - 30}px) scale(${zoom})`,
+              transformOrigin: 'center'
+            }}
+          >
+            <div className="bg-blue-600 text-white px-2 py-1 rounded text-xs font-medium shadow-lg">
+              Image 1 (Base)
             </div>
           </div>
           
@@ -244,12 +254,19 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
                 className="max-w-xs max-h-48 object-contain rounded shadow-lg border-2 border-green-400"
                 draggable={false}
               />
-              <div className="absolute top-2 left-2 bg-green-600 text-white px-2 py-1 rounded text-xs font-medium">
-                Image 2 (Overlay)
-              </div>
-              <div className="absolute top-2 right-2 bg-green-600 text-white px-2 py-1 rounded text-xs font-medium">
-                {Math.round(image2Opacity * 100)}%
-              </div>
+            </div>
+          </div>
+          
+          {/* Image 2 Label - Outside the image */}
+          <div
+            className="absolute z-30"
+            style={{
+              transform: `translate(${position2.x}px, ${position2.y - 30}px) scale(${zoom})`,
+              transformOrigin: 'center'
+            }}
+          >
+            <div className="bg-green-600 text-white px-2 py-1 rounded text-xs font-medium shadow-lg">
+              Image 2 (Overlay) - {Math.round(image2Opacity * 100)}%
             </div>
           </div>
           
