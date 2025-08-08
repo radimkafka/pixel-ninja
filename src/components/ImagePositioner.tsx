@@ -74,7 +74,7 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
       // Only zoom when Alt is held down
       if (e.altKey) {
         const delta = e.deltaY > 0 ? -0.1 : 0.1
-        const newZoom = Math.max(0.1, Math.min(3, zoom + delta))
+        const newZoom = Math.max(0.1, Math.min(10, zoom + delta))
         setZoom(newZoom)
       }
       
@@ -86,7 +86,7 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
     return () => {
       container.removeEventListener('wheel', handleWheelEvent)
     }
-  }, [zoom])
+  }, [zoom, isFullscreen]) // Added isFullscreen dependency to re-attach when mode changes
 
   const handleMouseDown = (e: React.MouseEvent, image?: 'image1' | 'image2') => {
     e.preventDefault()
@@ -168,7 +168,7 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
             <input
               type="range"
               min="0.1"
-              max="3"
+              max="10"
               step="0.1"
               value={zoom}
               onChange={(e) => setZoom(parseFloat(e.target.value))}
@@ -258,7 +258,7 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
               <input
                 type="range"
                 min="0.1"
-                max="3"
+                max="10"
                 step="0.1"
                 value={zoom}
                 onChange={(e) => setZoom(parseFloat(e.target.value))}
