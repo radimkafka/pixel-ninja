@@ -91,17 +91,17 @@ export function ImageUpload({ onImagesSelected }: ImageUploadProps) {
 
   return (
     <div className="max-w-4xl mx-auto p-5">
-      <h2 className="text-center text-2xl font-semibold text-gray-800 mb-3">
+      <h2 className="text-center text-2xl font-semibold text-gray-100 mb-3">
         Upload Images for Comparison
       </h2>
-      <p className="text-center text-gray-600 mb-8">
+      <p className="text-center text-gray-400 mb-8">
         Drag and drop or click to upload two images
       </p>
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         {/* Image 1 Upload Area */}
         <div className="upload-area">
-          <h3 className="text-center text-lg font-medium text-gray-700 mb-3">
+          <h3 className="text-center text-lg font-medium text-gray-200 mb-3">
             Image 1
           </h3>
           <div
@@ -109,10 +109,10 @@ export function ImageUpload({ onImagesSelected }: ImageUploadProps) {
               border-2 border-dashed rounded-lg p-5 text-center cursor-pointer transition-all duration-300
               min-h-[200px] flex items-center justify-center relative
               ${isDragOver && dragTarget === 'image1' 
-                ? 'border-blue-500 bg-blue-50 scale-105' 
-                : 'border-gray-300 bg-gray-50 hover:border-blue-400 hover:bg-blue-50'
+                ? 'border-blue-400 bg-blue-900/20 scale-105' 
+                : 'border-gray-600 bg-gray-700/50 hover:border-blue-400 hover:bg-blue-900/20'
               }
-              ${image1 ? 'border-green-500 bg-green-50' : ''}
+              ${image1 ? 'border-green-400 bg-green-900/20' : ''}
             `}
             onDragOver={(e) => handleDragOver(e, 'image1')}
             onDragLeave={handleDragLeave}
@@ -124,10 +124,10 @@ export function ImageUpload({ onImagesSelected }: ImageUploadProps) {
                 <img 
                   src={image1.url} 
                   alt={image1.name} 
-                  className="max-w-full max-h-36 object-contain rounded shadow-md"
+                  className="max-w-full max-h-36 object-contain rounded shadow-lg"
                 />
-                <div className="flex justify-between items-center mt-3 p-2 bg-gray-100 rounded">
-                  <span className="text-xs text-gray-600 truncate flex-1">
+                <div className="flex justify-between items-center mt-3 p-2 bg-gray-600 rounded">
+                  <span className="text-xs text-gray-300 truncate flex-1">
                     {image1.name}
                   </span>
                   <button 
@@ -142,7 +142,7 @@ export function ImageUpload({ onImagesSelected }: ImageUploadProps) {
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col items-center gap-3 text-gray-500">
+              <div className="flex flex-col items-center gap-3 text-gray-400">
                 <span className="text-5xl opacity-50">📁</span>
                 <p className="text-sm">Drop image here or click to select</p>
               </div>
@@ -159,7 +159,7 @@ export function ImageUpload({ onImagesSelected }: ImageUploadProps) {
 
         {/* Image 2 Upload Area */}
         <div className="upload-area">
-          <h3 className="text-center text-lg font-medium text-gray-700 mb-3">
+          <h3 className="text-center text-lg font-medium text-gray-200 mb-3">
             Image 2
           </h3>
           <div
@@ -167,10 +167,10 @@ export function ImageUpload({ onImagesSelected }: ImageUploadProps) {
               border-2 border-dashed rounded-lg p-5 text-center cursor-pointer transition-all duration-300
               min-h-[200px] flex items-center justify-center relative
               ${isDragOver && dragTarget === 'image2' 
-                ? 'border-blue-500 bg-blue-50 scale-105' 
-                : 'border-gray-300 bg-gray-50 hover:border-blue-400 hover:bg-blue-50'
+                ? 'border-blue-400 bg-blue-900/20 scale-105' 
+                : 'border-gray-600 bg-gray-700/50 hover:border-blue-400 hover:bg-blue-900/20'
               }
-              ${image2 ? 'border-green-500 bg-green-50' : ''}
+              ${image2 ? 'border-green-400 bg-green-900/20' : ''}
             `}
             onDragOver={(e) => handleDragOver(e, 'image2')}
             onDragLeave={handleDragLeave}
@@ -182,10 +182,10 @@ export function ImageUpload({ onImagesSelected }: ImageUploadProps) {
                 <img 
                   src={image2.url} 
                   alt={image2.name} 
-                  className="max-w-full max-h-36 object-contain rounded shadow-md"
+                  className="max-w-full max-h-36 object-contain rounded shadow-lg"
                 />
-                <div className="flex justify-between items-center mt-3 p-2 bg-gray-100 rounded">
-                  <span className="text-xs text-gray-600 truncate flex-1">
+                <div className="flex justify-between items-center mt-3 p-2 bg-gray-600 rounded">
+                  <span className="text-xs text-gray-300 truncate flex-1">
                     {image2.name}
                   </span>
                   <button 
@@ -200,7 +200,7 @@ export function ImageUpload({ onImagesSelected }: ImageUploadProps) {
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col items-center gap-3 text-gray-500">
+              <div className="flex flex-col items-center gap-3 text-gray-400">
                 <span className="text-5xl opacity-50">📁</span>
                 <p className="text-sm">Drop image here or click to select</p>
               </div>

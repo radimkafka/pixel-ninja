@@ -17,7 +17,7 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-500 to-purple-600 p-5">
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 p-5">
       <header className="text-center mb-10 text-white">
         <h1 className="text-4xl font-bold mb-3 drop-shadow-lg">
           Image Comparison Tool
@@ -27,15 +27,15 @@ function App() {
         </p>
       </header>
       
-      <main className="max-w-6xl mx-auto bg-white rounded-xl shadow-2xl overflow-hidden">
+      <main className="max-w-6xl mx-auto bg-gray-800 rounded-xl shadow-2xl overflow-hidden border border-gray-700">
         <ImageUpload onImagesSelected={handleImagesSelected} />
         
         {image1 && image2 && (
-          <div className="text-center py-8 px-6 bg-gray-50 border-t border-gray-200">
-            <h3 className="text-green-600 text-xl font-semibold mb-2">
+          <div className="text-center py-8 px-6 bg-gray-700 border-t border-gray-600">
+            <h3 className="text-green-400 text-xl font-semibold mb-2">
               ✅ Both images uploaded! Ready for comparison.
             </h3>
-            <p className="text-gray-600">
+            <p className="text-gray-300">
               Next step: Add comparison functionality
             </p>
           </div>
