@@ -97,8 +97,18 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
     const mouseX = e.clientX - containerRect.left
     const mouseY = e.clientY - containerRect.top
     
+    // Middle mouse button (scroll wheel click) always moves both images
+    if (e.button === 1) {
+      setIsDragging('both')
+      setDragOffset({
+        x: mouseX,
+        y: mouseY
+      })
+      return
+    }
+    
     if (image) {
-      // Dragging a specific image
+      // Dragging a specific image with left mouse button
       setIsDragging(image)
       const currentPosition = image === 'image1' ? position1 : position2
       setDragOffset({
@@ -403,7 +413,7 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
               
               {/* Instructions */}
               <div className="absolute bottom-4 left-4 bg-black/50 text-white px-3 py-2 rounded text-sm">
-                Drag images individually or drag empty space to move both • Adjust opacity for precise placement • Use Alt+scroll to zoom
+                Left-click drag images individually • Middle-click or drag empty space to move both • Adjust opacity for precise placement • Use Alt+scroll to zoom
               </div>
             </div>
           </div>
@@ -505,7 +515,7 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
           
           {/* Instructions */}
           <div className="absolute bottom-4 left-4 bg-black/50 text-white px-3 py-2 rounded text-sm">
-            Drag images individually or drag empty space to move both • Adjust opacity for precise placement • Use Alt+scroll to zoom
+            Left-click drag images individually • Middle-click or drag empty space to move both • Adjust opacity for precise placement • Use Alt+scroll to zoom
           </div>
         </div>
       </div>

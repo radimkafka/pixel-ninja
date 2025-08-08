@@ -66,7 +66,12 @@ function App() {
         {/* Step Indicator */}
         <div className="flex justify-center p-4 bg-gray-700 border-b border-gray-600">
           <div className="flex items-center space-x-4">
-            <div className={`flex items-center ${currentStep === 'upload' ? 'text-blue-400' : 'text-gray-400'}`}>
+            <div 
+              className={`flex items-center cursor-pointer transition-colors ${
+                currentStep === 'upload' ? 'text-blue-400' : 'text-gray-400 hover:text-gray-300'
+              }`}
+              onClick={() => setCurrentStep('upload')}
+            >
               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
                 currentStep === 'upload' ? 'bg-blue-600' : 'bg-gray-600'
               }`}>
@@ -75,7 +80,16 @@ function App() {
               <span className="ml-2">Upload</span>
             </div>
             <div className="text-gray-500">→</div>
-            <div className={`flex items-center ${currentStep === 'position' ? 'text-blue-400' : 'text-gray-400'}`}>
+            <div 
+              className={`flex items-center cursor-pointer transition-colors ${
+                currentStep === 'position' ? 'text-blue-400' : 'text-gray-400 hover:text-gray-300'
+              }`}
+              onClick={() => {
+                if (image1 && image2) {
+                  setCurrentStep('position')
+                }
+              }}
+            >
               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
                 currentStep === 'position' ? 'bg-blue-600' : 'bg-gray-600'
               }`}>
@@ -84,7 +98,16 @@ function App() {
               <span className="ml-2">Position</span>
             </div>
             <div className="text-gray-500">→</div>
-            <div className={`flex items-center ${currentStep === 'compare' ? 'text-blue-400' : 'text-gray-400'}`}>
+            <div 
+              className={`flex items-center cursor-pointer transition-colors ${
+                currentStep === 'compare' ? 'text-blue-400' : 'text-gray-400 hover:text-gray-300'
+              }`}
+              onClick={() => {
+                if (image1 && image2) {
+                  setCurrentStep('compare')
+                }
+              }}
+            >
               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
                 currentStep === 'compare' ? 'bg-blue-600' : 'bg-gray-600'
               }`}>
