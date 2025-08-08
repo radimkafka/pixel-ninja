@@ -257,7 +257,10 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
               transform: `translate(${position1.x}px, ${position1.y}px) scale(${zoom})`,
               transformOrigin: 'center'
             }}
-            onMouseDown={(e) => handleMouseDown(e, 'image1')}
+            onMouseDown={(e) => {
+              e.stopPropagation()
+              handleMouseDown(e, 'image1')
+            }}
           >
             {/* Image 1 Label - Inside the same div as the image */}
             <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 z-30">
@@ -287,7 +290,10 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
               transformOrigin: 'center',
               opacity: image2Opacity
             }}
-            onMouseDown={(e) => handleMouseDown(e, 'image2')}
+            onMouseDown={(e) => {
+              e.stopPropagation()
+              handleMouseDown(e, 'image2')
+            }}
           >
             {/* Image 2 Label - Inside the same div as the image */}
             <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 z-30">
@@ -309,7 +315,7 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
           
           {/* Instructions */}
           <div className="absolute bottom-4 left-4 bg-black/50 text-white px-3 py-2 rounded text-sm">
-            Drag images to align • Adjust opacity for precise placement • Use zoom for details
+            Drag images individually or drag empty space to move both • Adjust opacity for precise placement • Use Alt+scroll to zoom
           </div>
         </div>
       </div>
