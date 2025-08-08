@@ -180,7 +180,7 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
       <div className="relative bg-gray-900 rounded-lg overflow-hidden border border-gray-600">
         <div
           ref={containerRef}
-          className="relative w-full h-96 cursor-move"
+          className="relative w-full h-[600px] cursor-move"
           onMouseMove={handleMouseMove}
           onMouseUp={handleMouseUp}
           onMouseLeave={handleMouseUp}
@@ -265,32 +265,6 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
         </div>
       </div>
       
-      {/* Position Info */}
-      <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-center">
-        <div className="p-3 bg-gray-700 rounded">
-          <div className="text-blue-400 font-medium">Image 1 Position</div>
-          <div className="text-gray-300 text-sm">
-            X: {Math.round(position1.x)}px, Y: {Math.round(position1.y)}px
-          </div>
-        </div>
-        <div className="p-3 bg-gray-700 rounded">
-          <div className="text-green-400 font-medium">Image 2 Position</div>
-          <div className="text-gray-300 text-sm">
-            X: {Math.round(position2.x)}px, Y: {Math.round(position2.y)}px
-          </div>
-        </div>
-      </div>
-      
-      {/* Alignment Tips */}
-      <div className="mt-4 p-4 bg-blue-900/20 border border-blue-600/30 rounded-lg">
-        <h4 className="text-blue-400 font-medium mb-2">Alignment Tips:</h4>
-        <ul className="text-gray-300 text-sm space-y-1">
-          <li>• Use the opacity slider to make Image 2 transparent for precise alignment</li>
-          <li>• Zoom in to see fine details and align pixel-perfect</li>
-          <li>• Toggle the grid for reference lines</li>
-          <li>• Image 1 is the base, Image 2 is the overlay</li>
-        </ul>
-      </div>
     </div>
   )
 }
