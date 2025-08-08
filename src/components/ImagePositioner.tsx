@@ -30,13 +30,29 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
   const img1Ref = useRef<HTMLImageElement>(null)
   const img2Ref = useRef<HTMLImageElement>(null)
 
+  const centerImages = () => {
+    if (!containerRef.current) return
+    
+    const containerRect = containerRef.current.getBoundingClientRect()
+    const containerCenterX = containerRect.width / 2
+    const containerCenterY = containerRect.height / 2
+    
+    // Center both images with a small offset between them
+    const offset = 50 // pixels between images
+    setPosition1({ x: containerCenterX - offset, y: containerCenterY })
+    setPosition2({ x: containerCenterX + offset, y: containerCenterY })
+  }
+
   useEffect(() => {
     if (image1 && image2) {
-      // Reset positions when images change
-      setPosition1({ x: 0, y: 0 })
-      setPosition2({ x: 0, y: 0 })
+      // Reset positions and center images when images change
       setZoom(1)
       setImage2Opacity(0.5)
+      
+      // Use setTimeout to ensure container is rendered before centering
+      setTimeout(() => {
+        centerImages()
+      }, 100)
     }
   }, [image1, image2])
 
@@ -49,11 +65,18 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
     e.preventDefault()
     setIsDragging(image)
     
-    const rect = e.currentTarget.getBoundingClientRect()
+    if (!containerRef.current) return
+    
+    const containerRect = containerRef.current.getBoundingClientRect()
     const currentPosition = image === 'image1' ? position1 : position2
+    
+    // Calculate offset from mouse position to current image position
+    const mouseX = e.clientX - containerRect.left
+    const mouseY = e.clientY - containerRect.top
+    
     setDragOffset({
-      x: e.clientX - rect.left - currentPosition.x,
-      y: e.clientY - rect.top - currentPosition.y
+      x: mouseX - currentPosition.x,
+      y: mouseY - currentPosition.y
     })
   }
 
@@ -76,19 +99,7 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
   }
 
   const resetPositions = () => {
-    setPosition1({ x: 0, y: 0 })
-    setPosition2({ x: 0, y: 0 })
-  }
-
-  const centerImages = () => {
-    if (!containerRef.current) return
-    
-    const containerRect = containerRef.current.getBoundingClientRect()
-    const centerX = (containerRect.width - 200) / 2 // Assuming image width of 200px
-    const centerY = (containerRect.height - 200) / 2 // Assuming image height of 200px
-    
-    setPosition1({ x: centerX - 50, y: centerY })
-    setPosition2({ x: centerX + 50, y: centerY })
+    centerImages()
   }
 
   if (!image1 || !image2) {
@@ -159,13 +170,6 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
           <button
             onClick={resetPositions}
             className="px-4 py-2 bg-gray-600 text-white rounded font-medium hover:bg-gray-500 transition-colors"
-          >
-            Reset Positions
-          </button>
-          
-          <button
-            onClick={centerImages}
-            className="px-4 py-2 bg-blue-600 text-white rounded font-medium hover:bg-blue-700 transition-colors"
           >
             Center Images
           </button>
