@@ -1,4 +1,5 @@
-import { useState, useRef, DragEvent } from 'react'
+import { useState, useRef } from 'react'
+import type { DragEvent } from 'react'
 
 interface ImageFile {
   file: File
@@ -89,41 +90,61 @@ export function ImageUpload({ onImagesSelected }: ImageUploadProps) {
   }
 
   return (
-    <div className="image-upload">
-      <h2>Upload Images for Comparison</h2>
-      <p>Drag and drop or click to upload two images</p>
+    <div className="max-w-4xl mx-auto p-5">
+      <h2 className="text-center text-2xl font-semibold text-gray-800 mb-3">
+        Upload Images for Comparison
+      </h2>
+      <p className="text-center text-gray-600 mb-8">
+        Drag and drop or click to upload two images
+      </p>
       
-      <div className="upload-container">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         {/* Image 1 Upload Area */}
         <div className="upload-area">
-          <h3>Image 1</h3>
+          <h3 className="text-center text-lg font-medium text-gray-700 mb-3">
+            Image 1
+          </h3>
           <div
-            className={`drop-zone ${isDragOver && dragTarget === 'image1' ? 'drag-over' : ''} ${image1 ? 'has-image' : ''}`}
+            className={`
+              border-2 border-dashed rounded-lg p-5 text-center cursor-pointer transition-all duration-300
+              min-h-[200px] flex items-center justify-center relative
+              ${isDragOver && dragTarget === 'image1' 
+                ? 'border-blue-500 bg-blue-50 scale-105' 
+                : 'border-gray-300 bg-gray-50 hover:border-blue-400 hover:bg-blue-50'
+              }
+              ${image1 ? 'border-green-500 bg-green-50' : ''}
+            `}
             onDragOver={(e) => handleDragOver(e, 'image1')}
             onDragLeave={handleDragLeave}
             onDrop={(e) => handleDrop(e, 'image1')}
             onClick={() => fileInput1Ref.current?.click()}
           >
             {image1 ? (
-              <div className="image-preview">
-                <img src={image1.url} alt={image1.name} />
-                <div className="image-info">
-                  <span>{image1.name}</span>
+              <div className="w-full h-full">
+                <img 
+                  src={image1.url} 
+                  alt={image1.name} 
+                  className="max-w-full max-h-36 object-contain rounded shadow-md"
+                />
+                <div className="flex justify-between items-center mt-3 p-2 bg-gray-100 rounded">
+                  <span className="text-xs text-gray-600 truncate flex-1">
+                    {image1.name}
+                  </span>
                   <button 
                     onClick={(e) => {
                       e.stopPropagation()
                       removeImage('image1')
                     }}
-                    className="remove-btn"
+                    className="bg-red-500 text-white rounded-full w-6 h-6 text-sm font-bold ml-2 hover:bg-red-600 transition-colors"
                   >
                     ×
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="upload-placeholder">
-                <span>📁</span>
-                <p>Drop image here or click to select</p>
+              <div className="flex flex-col items-center gap-3 text-gray-500">
+                <span className="text-5xl opacity-50">📁</span>
+                <p className="text-sm">Drop image here or click to select</p>
               </div>
             )}
             <input
@@ -131,41 +152,57 @@ export function ImageUpload({ onImagesSelected }: ImageUploadProps) {
               type="file"
               accept="image/*"
               onChange={(e) => handleFileInputChange(e, 'image1')}
-              style={{ display: 'none' }}
+              className="hidden"
             />
           </div>
         </div>
 
         {/* Image 2 Upload Area */}
         <div className="upload-area">
-          <h3>Image 2</h3>
+          <h3 className="text-center text-lg font-medium text-gray-700 mb-3">
+            Image 2
+          </h3>
           <div
-            className={`drop-zone ${isDragOver && dragTarget === 'image2' ? 'drag-over' : ''} ${image2 ? 'has-image' : ''}`}
+            className={`
+              border-2 border-dashed rounded-lg p-5 text-center cursor-pointer transition-all duration-300
+              min-h-[200px] flex items-center justify-center relative
+              ${isDragOver && dragTarget === 'image2' 
+                ? 'border-blue-500 bg-blue-50 scale-105' 
+                : 'border-gray-300 bg-gray-50 hover:border-blue-400 hover:bg-blue-50'
+              }
+              ${image2 ? 'border-green-500 bg-green-50' : ''}
+            `}
             onDragOver={(e) => handleDragOver(e, 'image2')}
             onDragLeave={handleDragLeave}
             onDrop={(e) => handleDrop(e, 'image2')}
             onClick={() => fileInput2Ref.current?.click()}
           >
             {image2 ? (
-              <div className="image-preview">
-                <img src={image2.url} alt={image2.name} />
-                <div className="image-info">
-                  <span>{image2.name}</span>
+              <div className="w-full h-full">
+                <img 
+                  src={image2.url} 
+                  alt={image2.name} 
+                  className="max-w-full max-h-36 object-contain rounded shadow-md"
+                />
+                <div className="flex justify-between items-center mt-3 p-2 bg-gray-100 rounded">
+                  <span className="text-xs text-gray-600 truncate flex-1">
+                    {image2.name}
+                  </span>
                   <button 
                     onClick={(e) => {
                       e.stopPropagation()
                       removeImage('image2')
                     }}
-                    className="remove-btn"
+                    className="bg-red-500 text-white rounded-full w-6 h-6 text-sm font-bold ml-2 hover:bg-red-600 transition-colors"
                   >
                     ×
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="upload-placeholder">
-                <span>📁</span>
-                <p>Drop image here or click to select</p>
+              <div className="flex flex-col items-center gap-3 text-gray-500">
+                <span className="text-5xl opacity-50">📁</span>
+                <p className="text-sm">Drop image here or click to select</p>
               </div>
             )}
             <input
@@ -173,7 +210,7 @@ export function ImageUpload({ onImagesSelected }: ImageUploadProps) {
               type="file"
               accept="image/*"
               onChange={(e) => handleFileInputChange(e, 'image2')}
-              style={{ display: 'none' }}
+              className="hidden"
             />
           </div>
         </div>

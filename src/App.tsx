@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { ImageUpload } from './components/ImageUpload'
-import './App.css'
 
 interface ImageFile {
   file: File
@@ -18,19 +17,27 @@ function App() {
   }
 
   return (
-    <div className="app">
-      <header className="app-header">
-        <h1>Image Comparison Tool</h1>
-        <p>Upload two images to compare them pixel by pixel</p>
+    <div className="min-h-screen bg-gradient-to-br from-blue-500 to-purple-600 p-5">
+      <header className="text-center mb-10 text-white">
+        <h1 className="text-4xl font-bold mb-3 drop-shadow-lg">
+          Image Comparison Tool
+        </h1>
+        <p className="text-lg opacity-90">
+          Upload two images to compare them pixel by pixel
+        </p>
       </header>
       
-      <main className="app-main">
+      <main className="max-w-6xl mx-auto bg-white rounded-xl shadow-2xl overflow-hidden">
         <ImageUpload onImagesSelected={handleImagesSelected} />
         
         {image1 && image2 && (
-          <div className="comparison-ready">
-            <h3>✅ Both images uploaded! Ready for comparison.</h3>
-            <p>Next step: Add comparison functionality</p>
+          <div className="text-center py-8 px-6 bg-gray-50 border-t border-gray-200">
+            <h3 className="text-green-600 text-xl font-semibold mb-2">
+              ✅ Both images uploaded! Ready for comparison.
+            </h3>
+            <p className="text-gray-600">
+              Next step: Add comparison functionality
+            </p>
           </div>
         )}
       </main>
