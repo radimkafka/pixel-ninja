@@ -20,7 +20,7 @@ interface ImagePositionerProps {
 export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePositionerProps) {
   const [position1, setPosition1] = useState<Position>({ x: 0, y: 0 })
   const [position2, setPosition2] = useState<Position>({ x: 0, y: 0 })
-  const [isDragging, setIsDragging] = useState<'image1' | 'image2' | null>(null)
+  const [isDragging, setIsDragging] = useState<'image1' | 'image2' | 'both' | null>(null)
   const [dragOffset, setDragOffset] = useState<Position>({ x: 0, y: 0 })
   const [showGrid, setShowGrid] = useState(true)
   const [zoom, setZoom] = useState(1)
@@ -87,36 +87,55 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
     }
   }, [zoom])
 
-  const handleMouseDown = (e: React.MouseEvent, image: 'image1' | 'image2') => {
+  const handleMouseDown = (e: React.MouseEvent, image?: 'image1' | 'image2') => {
     e.preventDefault()
-    setIsDragging(image)
     
     if (!containerRef.current) return
     
     const containerRect = containerRef.current.getBoundingClientRect()
-    const currentPosition = image === 'image1' ? position1 : position2
-    
-    // Calculate offset from mouse position to current image position
     const mouseX = e.clientX - containerRect.left
     const mouseY = e.clientY - containerRect.top
     
-    setDragOffset({
-      x: mouseX - currentPosition.x,
-      y: mouseY - currentPosition.y
-    })
+    if (image) {
+      // Dragging a specific image
+      setIsDragging(image)
+      const currentPosition = image === 'image1' ? position1 : position2
+      setDragOffset({
+        x: mouseX - currentPosition.x,
+        y: mouseY - currentPosition.y
+      })
+    } else {
+      // Dragging empty space to move both images
+      setIsDragging('both')
+      setDragOffset({
+        x: mouseX,
+        y: mouseY
+      })
+    }
   }
 
   const handleMouseMove = (e: React.MouseEvent) => {
     if (!isDragging || !containerRef.current) return
 
     const rect = containerRef.current.getBoundingClientRect()
-    const newX = e.clientX - rect.left - dragOffset.x
-    const newY = e.clientY - rect.top - dragOffset.y
+    const mouseX = e.clientX - rect.left
+    const mouseY = e.clientY - rect.top
 
     if (isDragging === 'image1') {
+      const newX = mouseX - dragOffset.x
+      const newY = mouseY - dragOffset.y
       setPosition1({ x: newX, y: newY })
-    } else {
+    } else if (isDragging === 'image2') {
+      const newX = mouseX - dragOffset.x
+      const newY = mouseY - dragOffset.y
       setPosition2({ x: newX, y: newY })
+    } else if (isDragging === 'both') {
+      // Move both images together
+      const deltaX = mouseX - dragOffset.x
+      const deltaY = mouseY - dragOffset.y
+      setPosition1(prev => ({ x: prev.x + deltaX, y: prev.y + deltaY }))
+      setPosition2(prev => ({ x: prev.x + deltaX, y: prev.y + deltaY }))
+      setDragOffset({ x: mouseX, y: mouseY })
     }
   }
 
@@ -210,6 +229,7 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
           ref={containerRef}
           className="relative w-full h-[600px] cursor-move"
           onMouseMove={handleMouseMove}
+          onMouseDown={(e) => handleMouseDown(e)}
           onMouseUp={handleMouseUp}
           onMouseLeave={handleMouseUp}
           style={{ overflow: 'hidden' }}
