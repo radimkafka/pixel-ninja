@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ImageUpload } from './components/ImageUpload'
+import { ImageDisplay } from './components/ImageDisplay'
 
 interface ImageFile {
   file: File
@@ -31,14 +32,14 @@ function App() {
         <ImageUpload onImagesSelected={handleImagesSelected} />
         
         {image1 && image2 && (
-          <div className="text-center py-8 px-6 bg-gray-700 border-t border-gray-600">
-            <h3 className="text-green-400 text-xl font-semibold mb-2">
-              ✅ Both images uploaded! Ready for comparison.
-            </h3>
-            <p className="text-gray-300">
-              Next step: Add comparison functionality
-            </p>
-          </div>
+          <>
+            <div className="text-center py-4 px-6 bg-gray-700 border-t border-gray-600">
+              <h3 className="text-green-400 text-lg font-semibold">
+                ✅ Both images uploaded! Ready for comparison.
+              </h3>
+            </div>
+            <ImageDisplay image1={image1} image2={image2} />
+          </>
         )}
       </main>
     </div>
