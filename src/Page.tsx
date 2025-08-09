@@ -8,8 +8,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Slider } from "@/components/ui/slider"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
-import jsPDF from "jspdf"
-import html2canvas from "html2canvas"
+// import jsPDF from "jspdf"
+// import html2canvas from "html2canvas"
 
 interface UploadedImage {
   id: string
