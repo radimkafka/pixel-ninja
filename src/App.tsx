@@ -102,17 +102,10 @@ function App() {
                       image1={image1} 
                       image2={image2} 
                       ref={positionerRef}
+                      onStartComparison={handleStartComparison}
                     />
                   </CardContent>
                 </Card>
-                <div className="text-center">
-                  <Button
-                    onClick={handleStartComparison}
-                    size="lg"
-                  >
-                    Start Comparison
-                  </Button>
-                </div>
               </>
             )}
           </TabsContent>

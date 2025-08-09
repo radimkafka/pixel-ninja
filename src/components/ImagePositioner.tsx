@@ -19,13 +19,14 @@ interface Position {
 interface ImagePositionerProps {
   image1: ImageFile | null
   image2: ImageFile | null
+  onStartComparison: () => void
 }
 
 export interface ImagePositionerRef {
   getCurrentPositions: () => { position1: Position; position2: Position }
 }
 
-export const ImagePositioner = forwardRef<ImagePositionerRef, ImagePositionerProps>(({ image1, image2 }, ref) => {
+export const ImagePositioner = forwardRef<ImagePositionerRef, ImagePositionerProps>(({ image1, image2, onStartComparison }, ref) => {
   const [position1, setPosition1] = useState<Position>({ x: 0, y: 0 })
   const [position2, setPosition2] = useState<Position>({ x: 0, y: 0 })
   const [isDragging, setIsDragging] = useState<'image1' | 'image2' | 'both' | null>(null)
@@ -181,63 +182,72 @@ export const ImagePositioner = forwardRef<ImagePositionerRef, ImagePositionerPro
     <div className="w-full">
       <div className="mb-6">
         {/* Controls */}
-        <div className="flex flex-wrap gap-4 justify-start items-center mb-6 p-4">
-          <div className="flex items-center gap-3">
-            <label className="text-gray-300 text-sm font-medium">
-              Zoom:
-            </label>
-            <Slider
-              value={[zoom]}
-              onValueChange={(values) => setZoom(values[0])}
-              min={0.1}
-              max={10}
-              step={0.1}
-              className="w-24"
-            />
-            <span className="text-gray-300 text-sm w-12">
-              {Math.round(zoom * 100)}%
-            </span>
-          </div>
-          
-          <div className="flex items-center gap-3">
-            <label className="text-gray-300 text-sm font-medium">
-              Image 2 Opacity:
-            </label>
-            <Slider
-              value={[image2Opacity]}
-              onValueChange={(values) => setImage2Opacity(values[0])}
-              min={0}
-              max={1}
-              step={0.1}
-              className="w-24"
-            />
-            <span className="text-gray-300 text-sm w-12">
-              {Math.round(image2Opacity * 100)}%
-            </span>
-          </div>
-          
-          <div className="flex items-center gap-3">
-            <label className="text-gray-300 text-sm font-medium">
-              Grid:
-            </label>
-            <Switch
-              checked={showGrid}
-              onCheckedChange={setShowGrid}
-            />
+        <div className="flex flex-wrap gap-4 justify-between items-center mb-6">
+          <div className="flex flex-wrap gap-4 items-center">
+            <div className="flex items-center gap-3">
+              <label className="text-gray-300 text-sm font-medium">
+                Zoom:
+              </label>
+              <Slider
+                value={[zoom]}
+                onValueChange={(values) => setZoom(values[0])}
+                min={0.1}
+                max={10}
+                step={0.1}
+                className="w-24"
+              />
+              <span className="text-gray-300 text-sm w-12">
+                {Math.round(zoom * 100)}%
+              </span>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              <label className="text-gray-300 text-sm font-medium">
+                Image 2 Opacity:
+              </label>
+              <Slider
+                value={[image2Opacity]}
+                onValueChange={(values) => setImage2Opacity(values[0])}
+                min={0}
+                max={1}
+                step={0.1}
+                className="w-24"
+              />
+              <span className="text-gray-300 text-sm w-12">
+                {Math.round(image2Opacity * 100)}%
+              </span>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              <label className="text-gray-300 text-sm font-medium">
+                Grid:
+              </label>
+              <Switch
+                checked={showGrid}
+                onCheckedChange={setShowGrid}
+              />
+            </div>
+            
+            <Button
+              onClick={resetPositions}
+              variant="outline"
+            >
+              Center Images
+            </Button>
+            
+            <Button
+              onClick={() => setIsFullscreen(!isFullscreen)}
+              variant={isFullscreen ? 'destructive' : 'default'}
+            >
+              {isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
+            </Button>
           </div>
           
           <Button
-            onClick={resetPositions}
-            variant="outline"
+            onClick={onStartComparison}
+            size="lg"
           >
-            Center Images
-          </Button>
-          
-          <Button
-            onClick={() => setIsFullscreen(!isFullscreen)}
-            variant={isFullscreen ? 'destructive' : 'default'}
-          >
-            {isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
+            Start Comparison
           </Button>
         </div>
       </div>
