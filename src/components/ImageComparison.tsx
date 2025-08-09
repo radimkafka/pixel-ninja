@@ -1,4 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
+import { Button } from './ui/button'
+import { Slider } from './ui/slider'
 
 interface ImageFile {
   file: File
@@ -186,12 +188,8 @@ export function ImageComparison({ image1, image2, position1 = { x: 0, y: 0 }, po
   return (
     <div className="max-w-6xl mx-auto p-6">
       <div className="mb-6">
-        <h3 className="text-xl font-semibold text-gray-100 mb-4 text-center">
-          Pixel-by-Pixel Comparison
-        </h3>
-        
         {/* Position Info */}
-        <div className="mb-4 p-3 bg-gray-700 rounded-lg">
+        <div className="mb-4 p-3">
           <div className="text-center text-gray-300 text-sm mb-2">
             Comparing images with positioning:
           </div>
@@ -212,18 +210,18 @@ export function ImageComparison({ image1, image2, position1 = { x: 0, y: 0 }, po
         </div>
         
         {/* Controls */}
-        <div className="flex flex-wrap gap-4 justify-center items-center mb-6 p-4 bg-gray-700 rounded-lg">
+        <div className="flex flex-wrap gap-4 justify-center items-center mb-6 p-4">
           <div className="flex items-center gap-3">
             <label className="text-gray-300 text-sm font-medium">
               Tolerance:
             </label>
-            <input
-              type="range"
-              min="0"
-              max="255"
-              value={tolerance}
-              onChange={(e) => setTolerance(parseInt(e.target.value))}
-              className="w-24 h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer"
+            <Slider
+              value={[tolerance]}
+              onValueChange={(values) => setTolerance(values[0])}
+              min={0}
+              max={255}
+              step={1}
+              className="w-24"
             />
             <span className="text-gray-300 text-sm w-12">
               {tolerance}
@@ -242,27 +240,26 @@ export function ImageComparison({ image1, image2, position1 = { x: 0, y: 0 }, po
             />
           </div>
           
-          <button
+          <Button
             onClick={compareImages}
             disabled={isComparing}
-            className="px-4 py-2 bg-blue-600 text-white rounded font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {isComparing ? 'Comparing...' : 'Compare Images'}
-          </button>
+          </Button>
           
           {comparisonResult && (
-            <button
+            <Button
               onClick={resetComparison}
-              className="px-4 py-2 bg-gray-600 text-white rounded font-medium hover:bg-gray-500 transition-colors"
+              variant="outline"
             >
               Reset
-            </button>
+            </Button>
           )}
         </div>
         
         {/* Results */}
         {comparisonResult && (
-          <div className="mb-6 p-4 bg-gray-700 rounded-lg">
+          <div className="mb-6 p-4">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
               <div>
                 <div className="text-2xl font-bold text-blue-400">
@@ -289,7 +286,7 @@ export function ImageComparison({ image1, image2, position1 = { x: 0, y: 0 }, po
 
       {/* Canvas for comparison result */}
       <div className="flex justify-center">
-        <div className="bg-gray-700 rounded-lg p-4">
+        <div className="p-4">
           <canvas
             ref={canvasRef}
             className="max-w-full h-auto rounded shadow-lg border border-gray-600"

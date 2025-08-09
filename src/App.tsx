@@ -45,9 +45,7 @@ function App() {
     setCurrentStep('compare')
   }
 
-  const handleBackToPosition = () => {
-    setCurrentStep('position')
-  }
+
 
   const handleBackToUpload = () => {
     setCurrentStep('upload')
@@ -123,12 +121,6 @@ function App() {
                   </CardHeader>
                   <CardContent>
                     <div className="flex justify-center gap-4 mb-6">
-                      <Button
-                        variant="outline"
-                        onClick={handleBackToPosition}
-                      >
-                        ← Back to Position
-                      </Button>
                       <Button
                         variant="outline"
                         onClick={handleBackToUpload}
