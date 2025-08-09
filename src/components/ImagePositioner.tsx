@@ -414,7 +414,7 @@ export const ImagePositioner = forwardRef<ImagePositionerRef, ImagePositionerPro
       {/* Normal Positioning Area */}
               {!isFullscreen && (
           <div
-            className="relative bg-gray-800 rounded-lg overflow-hidden border border-gray-600"
+            className="relative bg-neutral-800 rounded-lg overflow-hidden border border-neutral-600"
           >
           <div
             ref={containerRef}
