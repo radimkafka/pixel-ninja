@@ -3,6 +3,10 @@ import { ImageUpload } from './components/ImageUpload'
 import { ImageDisplay } from './components/ImageDisplay'
 import { ImageComparison } from './components/ImageComparison'
 import { ImagePositioner } from './components/ImagePositioner'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './components/ui/tabs'
+import { Card, CardContent, CardHeader, CardTitle } from './components/ui/card'
+import { Button } from './components/ui/button'
+import { Move, ZoomIn } from 'lucide-react'
 
 interface ImageFile {
   file: File
@@ -52,138 +56,108 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 p-5">
-      <header className="text-center mb-10 text-white">
-        <h1 className="text-4xl font-bold mb-3 drop-shadow-lg">
-          🥷 PixelNinja
-        </h1>
-        <p className="text-lg opacity-90">
-          Stealthy image comparison with pixel-perfect precision
-        </p>
-      </header>
-      
-      <main className="max-w-6xl mx-auto bg-gray-800 rounded-xl shadow-2xl overflow-hidden border border-gray-700">
-        {/* Step Indicator */}
-        <div className="flex justify-center p-4 bg-gray-700 border-b border-gray-600">
-          <div className="flex items-center space-x-4">
-            <div 
-              className={`flex items-center cursor-pointer transition-colors ${
-                currentStep === 'upload' ? 'text-blue-400' : 'text-gray-400 hover:text-gray-300'
-              }`}
-              onClick={() => setCurrentStep('upload')}
-            >
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
-                currentStep === 'upload' ? 'bg-blue-600' : 'bg-gray-600'
-              }`}>
-                1
-              </div>
-              <span className="ml-2">Upload</span>
-            </div>
-            <div className="text-gray-500">→</div>
-            <div 
-              className={`flex items-center cursor-pointer transition-colors ${
-                currentStep === 'position' ? 'text-blue-400' : 'text-gray-400 hover:text-gray-300'
-              }`}
-              onClick={() => {
-                if (image1 && image2) {
-                  setCurrentStep('position')
-                }
-              }}
-            >
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
-                currentStep === 'position' ? 'bg-blue-600' : 'bg-gray-600'
-              }`}>
-                2
-              </div>
-              <span className="ml-2">Position</span>
-            </div>
-            <div className="text-gray-500">→</div>
-            <div 
-              className={`flex items-center cursor-pointer transition-colors ${
-                currentStep === 'compare' ? 'text-blue-400' : 'text-gray-400 hover:text-gray-300'
-              }`}
-              onClick={() => {
-                if (image1 && image2) {
-                  setCurrentStep('compare')
-                }
-              }}
-            >
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
-                currentStep === 'compare' ? 'bg-blue-600' : 'bg-gray-600'
-              }`}>
-                3
-              </div>
-              <span className="ml-2">Compare</span>
+    <div className="min-h-screen bg-background">
+      <div className="container mx-auto p-6">
+        <div className="mb-8 flex items-center gap-4">
+          <div className="flex items-center gap-3">
+            <img src="/pixelninja-logo.png" alt="PixelNinja Logo" width={48} height={48} className="rounded-lg" />
+            <div>
+              <h1 className="text-4xl font-bold mb-2">PixelNinja</h1>
+              <p className="text-muted-foreground">Stealthy image comparison with pixel-perfect precision</p>
             </div>
           </div>
         </div>
 
-        {/* Upload Step */}
-        {currentStep === 'upload' && (
-          <ImageUpload onImagesSelected={handleImagesSelected} />
-        )}
+        <Tabs value={currentStep} onValueChange={(value) => setCurrentStep(value as 'upload' | 'position' | 'compare')} className="w-full">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="upload">1. Upload Images</TabsTrigger>
+            <TabsTrigger value="position" disabled={!image1 || !image2}>2. Position Images</TabsTrigger>
+            <TabsTrigger value="compare" disabled={!image1 || !image2}>3. Compare</TabsTrigger>
+          </TabsList>
 
-        {/* Position Step */}
-        {currentStep === 'position' && image1 && image2 && (
-          <>
-            <div className="text-center py-4 px-6 bg-gray-700 border-b border-gray-600">
-              <h3 className="text-green-400 text-lg font-semibold mb-2">
-                ✅ Images uploaded! Now position them for alignment.
-              </h3>
-              <p className="text-gray-300 text-sm">
-                Drag the images to align them before comparison
-              </p>
-            </div>
-            <ImagePositioner 
-              image1={image1} 
-              image2={image2} 
-              onImagesPositioned={handleImagesPositioned}
-            />
-            <div className="text-center py-4 px-6 bg-gray-700 border-t border-gray-600">
-              <button
-                onClick={handleStartComparison}
-                className="px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
-              >
-                Start Comparison
-              </button>
-            </div>
-          </>
-        )}
+          {/* Upload Section */}
+          <TabsContent value="upload" className="space-y-6">
+            <ImageUpload onImagesSelected={handleImagesSelected} />
+          </TabsContent>
 
-        {/* Compare Step */}
-        {currentStep === 'compare' && image1 && image2 && (
-          <>
-            <div className="text-center py-4 px-6 bg-gray-700 border-b border-gray-600">
-              <h3 className="text-green-400 text-lg font-semibold mb-2">
-                ✅ Images positioned! Ready for pixel-by-pixel comparison.
-              </h3>
-              <div className="flex justify-center gap-4 mt-3">
-                <button
-                  onClick={handleBackToPosition}
-                  className="px-4 py-2 bg-gray-600 text-white rounded font-medium hover:bg-gray-500 transition-colors"
-                >
-                  ← Back to Position
-                </button>
-                <button
-                  onClick={handleBackToUpload}
-                  className="px-4 py-2 bg-gray-600 text-white rounded font-medium hover:bg-gray-500 transition-colors"
-                >
-                  Upload New Images
-                </button>
-              </div>
-            </div>
-            <ImageDisplay image1={image1} image2={image2} />
-            <div className="border-t border-gray-600">
-              <ImageComparison 
-                image1={image1} 
-                image2={image2}
-                position1={position1}
-                position2={position2}
-              />
-            </div>
-          </>
-        )}
-      </main>
+          {/* Position Section */}
+          <TabsContent value="position" className="space-y-6">
+            {image1 && image2 && (
+              <>
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Move className="h-5 w-5" />
+                      Position Images for Alignment
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-muted-foreground mb-4">
+                      Drag the images to align them before comparison
+                    </p>
+                    <ImagePositioner 
+                      image1={image1} 
+                      image2={image2} 
+                      onImagesPositioned={handleImagesPositioned}
+                    />
+                  </CardContent>
+                </Card>
+                <div className="text-center">
+                  <Button
+                    onClick={handleStartComparison}
+                    className="px-6 py-3"
+                  >
+                    Start Comparison
+                  </Button>
+                </div>
+              </>
+            )}
+          </TabsContent>
+
+          {/* Compare Section */}
+          <TabsContent value="compare" className="space-y-6">
+            {image1 && image2 && (
+              <>
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <ZoomIn className="h-5 w-5" />
+                      Compare Images
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex justify-center gap-4 mb-6">
+                      <Button
+                        variant="outline"
+                        onClick={handleBackToPosition}
+                      >
+                        ← Back to Position
+                      </Button>
+                      <Button
+                        variant="outline"
+                        onClick={handleBackToUpload}
+                      >
+                        Upload New Images
+                      </Button>
+                    </div>
+                    <ImageDisplay image1={image1} image2={image2} />
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="pt-6">
+                    <ImageComparison 
+                      image1={image1} 
+                      image2={image2}
+                      position1={position1}
+                      position2={position2}
+                    />
+                  </CardContent>
+                </Card>
+              </>
+            )}
+          </TabsContent>
+        </Tabs>
+      </div>
     </div>
   )
 }
