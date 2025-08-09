@@ -1,9 +1,11 @@
 import { useState, useRef, useEffect } from 'react'
 
 interface ImageFile {
+  id: string
   file: File
   url: string
   name: string
+  size: number
 }
 
 interface Position {

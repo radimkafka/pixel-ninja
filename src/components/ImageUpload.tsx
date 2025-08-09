@@ -5,91 +5,73 @@ import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
 import { Button } from './ui/button'
 
 interface ImageFile {
+  id: string
   file: File
   url: string
   name: string
+  size: number
 }
 
 interface ImageUploadProps {
-  onImagesSelected: (image1: ImageFile | null, image2: ImageFile | null) => void
+  onImagesSelected: (image1: ImageFile, image2: ImageFile) => void
 }
 
 export function ImageUpload({ onImagesSelected }: ImageUploadProps) {
-  const [image1, setImage1] = useState<ImageFile | null>(null)
-  const [image2, setImage2] = useState<ImageFile | null>(null)
+  const [uploadedImages, setUploadedImages] = useState<ImageFile[]>([])
   const [isDragOver, setIsDragOver] = useState(false)
-  const [dragTarget, setDragTarget] = useState<'image1' | 'image2' | null>(null)
-  
-  const fileInput1Ref = useRef<HTMLInputElement>(null)
-  const fileInput2Ref = useRef<HTMLInputElement>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const handleFileSelect = (file: File, target: 'image1' | 'image2') => {
-    if (!file.type.startsWith('image/')) {
-      alert('Please select an image file')
-      return
-    }
+  const handleFileUpload = (files: FileList | null) => {
+    if (!files) return
 
-    const imageFile: ImageFile = {
-      file,
-      url: URL.createObjectURL(file),
-      name: file.name
-    }
-
-    if (target === 'image1') {
-      setImage1(imageFile)
-    } else {
-      setImage2(imageFile)
-    }
-
-    // Notify parent component
-    const newImage1 = target === 'image1' ? imageFile : image1
-    const newImage2 = target === 'image2' ? imageFile : image2
-    onImagesSelected(newImage1, newImage2)
+    Array.from(files).forEach((file) => {
+      if (file.type.startsWith('image/') && uploadedImages.length < 2) {
+        const id = Math.random().toString(36).substr(2, 9)
+        const url = URL.createObjectURL(file)
+        const newImage: ImageFile = {
+          id,
+          file,
+          url,
+          name: file.name,
+          size: file.size,
+        }
+        
+        const updatedImages = [...uploadedImages, newImage]
+        setUploadedImages(updatedImages)
+        
+        // If we now have 2 images, automatically trigger the callback
+        if (updatedImages.length === 2) {
+          onImagesSelected(updatedImages[0], updatedImages[1])
+        }
+      }
+    })
   }
 
-  const handleDragOver = (e: DragEvent, target: 'image1' | 'image2') => {
+  const handleDrop = (e: DragEvent) => {
+    e.preventDefault()
+    setIsDragOver(false)
+    handleFileUpload(e.dataTransfer.files)
+  }
+
+  const handleDragOver = (e: DragEvent) => {
     e.preventDefault()
     setIsDragOver(true)
-    setDragTarget(target)
   }
 
-  const handleDragLeave = (e: DragEvent) => {
-    e.preventDefault()
+  const handleDragLeave = () => {
     setIsDragOver(false)
-    setDragTarget(null)
   }
 
-  const handleDrop = (e: DragEvent, target: 'image1' | 'image2') => {
-    e.preventDefault()
-    setIsDragOver(false)
-    setDragTarget(null)
-
-    const files = Array.from(e.dataTransfer.files)
-    if (files.length > 0) {
-      handleFileSelect(files[0], target)
-    }
+  const removeImage = (id: string) => {
+    setUploadedImages((prev) => prev.filter((img) => img.id !== id))
   }
 
-  const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>, target: 'image1' | 'image2') => {
-    const file = e.target.files?.[0]
-    if (file) {
-      handleFileSelect(file, target)
-    }
-  }
-
-  const removeImage = (target: 'image1' | 'image2') => {
-    if (target === 'image1') {
-      if (image1) URL.revokeObjectURL(image1.url)
-      setImage1(null)
-    } else {
-      if (image2) URL.revokeObjectURL(image2.url)
-      setImage2(null)
-    }
-
-    // Notify parent component
-    const newImage1 = target === 'image1' ? null : image1
-    const newImage2 = target === 'image2' ? null : image2
-    onImagesSelected(newImage1, newImage2)
+  const formatFileSize = (bytes: number) => {
+    if (bytes === 0) return '0 Bytes'
+    const k = 1024
+    const sizes = ['Bytes', 'KB', 'MB', 'GB']
+    const i = Math.floor(Math.log(bytes) / Math.log(k))
+    return Number.parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
   }
 
   return (
@@ -102,130 +84,81 @@ export function ImageUpload({ onImagesSelected }: ImageUploadProps) {
       </CardHeader>
       <CardContent>
         <p className="text-center text-muted-foreground mb-8">
-          Drag and drop or click to upload two images
+          Select up to 2 images for comparison
         </p>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-          {/* Image 1 Upload Area */}
-          <div className="upload-area">
-            <h3 className="text-center text-lg font-medium mb-3">
-              Image 1
-            </h3>
-            <div
-              className={`
-                border-2 border-dashed rounded-lg p-5 text-center cursor-pointer transition-all duration-300
-                min-h-[200px] flex items-center justify-center relative
-                ${isDragOver && dragTarget === 'image1' 
-                  ? 'border-primary bg-primary/10 scale-105' 
-                  : 'border-muted-foreground/25 bg-muted/25 hover:border-primary hover:bg-primary/10'
-                }
-                ${image1 ? 'border-green-500 bg-green-500/10' : ''}
-              `}
-              onDragOver={(e) => handleDragOver(e, 'image1')}
-              onDragLeave={handleDragLeave}
-              onDrop={(e) => handleDrop(e, 'image1')}
-              onClick={() => fileInput1Ref.current?.click()}
-            >
-              {image1 ? (
-                <div className="w-full h-full">
-                  <img 
-                    src={image1.url} 
-                    alt={image1.name} 
-                    className="max-w-full max-h-36 object-contain rounded shadow-lg"
-                  />
-                  <div className="flex justify-between items-center mt-3 p-2 bg-muted rounded">
-                    <span className="text-xs text-muted-foreground truncate flex-1">
-                      {image1.name}
-                    </span>
-                    <Button 
-                      size="sm"
-                      variant="destructive"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        removeImage('image1')
-                      }}
-                      className="ml-2 h-6 w-6 p-0"
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex flex-col items-center gap-3 text-muted-foreground">
-                  <Upload className="h-12 w-12 opacity-50" />
-                  <p className="text-sm">Drop image here or click to select</p>
-                </div>
-              )}
-              <input
-                ref={fileInput1Ref}
-                type="file"
-                accept="image/*"
-                onChange={(e) => handleFileInputChange(e, 'image1')}
-                className="hidden"
-              />
-            </div>
-          </div>
-
-          {/* Image 2 Upload Area */}
-          <div className="upload-area">
-            <h3 className="text-center text-lg font-medium mb-3">
-              Image 2
-            </h3>
-            <div
-              className={`
-                border-2 border-dashed rounded-lg p-5 text-center cursor-pointer transition-all duration-300
-                min-h-[200px] flex items-center justify-center relative
-                ${isDragOver && dragTarget === 'image2' 
-                  ? 'border-primary bg-primary/10 scale-105' 
-                  : 'border-muted-foreground/25 bg-muted/25 hover:border-primary hover:bg-primary/10'
-                }
-                ${image2 ? 'border-green-500 bg-green-500/10' : ''}
-              `}
-              onDragOver={(e) => handleDragOver(e, 'image2')}
-              onDragLeave={handleDragLeave}
-              onDrop={(e) => handleDrop(e, 'image2')}
-              onClick={() => fileInput2Ref.current?.click()}
-            >
-              {image2 ? (
-                <div className="w-full h-full">
-                  <img 
-                    src={image2.url} 
-                    alt={image2.name} 
-                    className="max-w-full max-h-36 object-contain rounded shadow-lg"
-                  />
-                  <div className="flex justify-between items-center mt-3 p-2 bg-muted rounded">
-                    <span className="text-xs text-muted-foreground truncate flex-1">
-                      {image2.name}
-                    </span>
-                    <Button 
-                      size="sm"
-                      variant="destructive"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        removeImage('image2')
-                      }}
-                      className="ml-2 h-6 w-6 p-0"
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex flex-col items-center gap-3 text-muted-foreground">
-                  <Upload className="h-12 w-12 opacity-50" />
-                  <p className="text-sm">Drop image here or click to select</p>
-                </div>
-              )}
-              <input
-                ref={fileInput2Ref}
-                type="file"
-                accept="image/*"
-                onChange={(e) => handleFileInputChange(e, 'image2')}
-                className="hidden"
-              />
-            </div>
-          </div>
+        <div
+          className={`
+            border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-all duration-300
+            ${isDragOver 
+              ? 'border-primary bg-primary/10 scale-105' 
+              : 'border-muted-foreground/25 bg-muted/25 hover:border-primary hover:bg-primary/10'
+            }
+            ${uploadedImages.length >= 2 ? 'border-green-500 bg-green-500/10' : ''}
+          `}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+          onClick={() => fileInputRef.current?.click()}
+        >
+          <Upload className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+          <h3 className="text-lg font-semibold mb-2">
+            {uploadedImages.length >= 2 ? 'Images Ready!' : 'Drop images here or click to browse'}
+          </h3>
+          <p className="text-muted-foreground mb-4">
+            {uploadedImages.length >= 2 
+              ? 'You can now proceed to position your images' 
+              : 'Support for JPG, PNG, GIF, and WebP formats'
+            }
+          </p>
+          {uploadedImages.length < 2 && (
+            <Button variant="outline">Choose Files</Button>
+          )}
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            accept="image/*"
+            onChange={(e) => handleFileUpload(e.target.files)}
+            className="hidden"
+          />
         </div>
+
+        {uploadedImages.length > 0 && (
+          <div className="mt-6">
+            <h4 className="text-lg font-semibold mb-4">
+              Uploaded Images ({uploadedImages.length}/2)
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {uploadedImages.map((image) => (
+                <div key={image.id} className="relative group">
+                  <div className="aspect-square rounded-lg overflow-hidden border bg-muted/25">
+                    <img
+                      src={image.url}
+                      alt={image.name}
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      removeImage(image.id)
+                    }}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                  <div className="mt-2">
+                    <p className="text-sm font-medium truncate">{image.name}</p>
+                    <p className="text-xs text-muted-foreground">{formatFileSize(image.size)}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   )

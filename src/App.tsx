@@ -10,34 +10,31 @@ import { Move, ZoomIn } from 'lucide-react'
 import { ThemeToggle } from './components/ThemeToggle'
 
 interface ImageFile {
+  id: string
   file: File
   url: string
   name: string
-}
-
-interface Position {
-  x: number
-  y: number
+  size: number
 }
 
 function App() {
   const [image1, setImage1] = useState<ImageFile | null>(null)
   const [image2, setImage2] = useState<ImageFile | null>(null)
-  const [position1, setPosition1] = useState<Position>({ x: 0, y: 0 })
-  const [position2, setPosition2] = useState<Position>({ x: 0, y: 0 })
+  const [position1, setPosition1] = useState({ x: 0, y: 0 })
+  const [position2, setPosition2] = useState({ x: 0, y: 0 })
   const [currentStep, setCurrentStep] = useState<'upload' | 'position' | 'compare'>('upload')
 
-  const handleImagesSelected = (img1: ImageFile | null, img2: ImageFile | null) => {
+  const handleImagesSelected = (img1: ImageFile, img2: ImageFile) => {
     setImage1(img1)
     setImage2(img2)
-    if (img1 && img2) {
-      setCurrentStep('position')
-    }
+    // Automatically switch to position tab when 2 images are selected
+    setCurrentStep('position')
   }
 
-  const handleImagesPositioned = (img1: ImageFile | null, img2: ImageFile | null, pos1: Position, pos2: Position) => {
+  const handleImagesPositioned = (img1: ImageFile | null, img2: ImageFile | null, pos1: { x: number; y: number }, pos2: { x: number; y: number }) => {
     setPosition1(pos1)
     setPosition2(pos2)
+    setCurrentStep('compare')
   }
 
   const handleStartComparison = () => {
@@ -50,10 +47,11 @@ function App() {
 
   const handleBackToUpload = () => {
     setCurrentStep('upload')
+    // Clear images when going back to upload
+    if (image1) URL.revokeObjectURL(image1.url)
+    if (image2) URL.revokeObjectURL(image2.url)
     setImage1(null)
     setImage2(null)
-    setPosition1({ x: 0, y: 0 })
-    setPosition2({ x: 0, y: 0 })
   }
 
   return (
