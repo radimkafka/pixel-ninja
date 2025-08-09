@@ -87,128 +87,128 @@ export default function ImageComparisonApp() {
     return Number.parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i]
   }
 
-  const generatePDFReport = async () => {
-    if (selectedImages.length === 0) return
+//   const generatePDFReport = async () => {
+//     if (selectedImages.length === 0) return
 
-    setIsGeneratingReport(true)
+//     setIsGeneratingReport(true)
 
-    try {
-      const pdf = new jsPDF("p", "mm", "a4")
-      const pageWidth = pdf.internal.pageSize.getWidth()
-      const pageHeight = pdf.internal.pageSize.getHeight()
-      let yPosition = 20
+//     try {
+//       const pdf = new jsPDF("p", "mm", "a4")
+//       const pageWidth = pdf.internal.pageSize.getWidth()
+//       const pageHeight = pdf.internal.pageSize.getHeight()
+//       let yPosition = 20
 
-      // Header
-      pdf.setFontSize(20)
-      pdf.setFont("helvetica", "bold")
-      pdf.text(reportSettings.reportTitle, pageWidth / 2, yPosition, { align: "center" })
-      yPosition += 15
+//       // Header
+//       pdf.setFontSize(20)
+//       pdf.setFont("helvetica", "bold")
+//       pdf.text(reportSettings.reportTitle, pageWidth / 2, yPosition, { align: "center" })
+//       yPosition += 15
 
-      // Date and time
-      pdf.setFontSize(10)
-      pdf.setFont("helvetica", "normal")
-      const now = new Date()
-      pdf.text(`Generated on: ${now.toLocaleDateString()} at ${now.toLocaleTimeString()}`, pageWidth / 2, yPosition, {
-        align: "center",
-      })
-      yPosition += 20
+//       // Date and time
+//       pdf.setFontSize(10)
+//       pdf.setFont("helvetica", "normal")
+//       const now = new Date()
+//       pdf.text(`Generated on: ${now.toLocaleDateString()} at ${now.toLocaleTimeString()}`, pageWidth / 2, yPosition, {
+//         align: "center",
+//       })
+//       yPosition += 20
 
-      // Comparison details
-      if (reportSettings.includeSettings) {
-        pdf.setFontSize(14)
-        pdf.setFont("helvetica", "bold")
-        pdf.text("Comparison Details", 20, yPosition)
-        yPosition += 10
+//       // Comparison details
+//       if (reportSettings.includeSettings) {
+//         pdf.setFontSize(14)
+//         pdf.setFont("helvetica", "bold")
+//         pdf.text("Comparison Details", 20, yPosition)
+//         yPosition += 10
 
-        pdf.setFontSize(10)
-        pdf.setFont("helvetica", "normal")
-        pdf.text(`Comparison Mode: ${comparisonMode.replace("-", " ").toUpperCase()}`, 20, yPosition)
-        yPosition += 6
-        pdf.text(`Number of Images: ${selectedImages.length}`, 20, yPosition)
-        yPosition += 6
-        pdf.text(`Zoom Level: ${zoom[0]}%`, 20, yPosition)
-        yPosition += 6
+//         pdf.setFontSize(10)
+//         pdf.setFont("helvetica", "normal")
+//         pdf.text(`Comparison Mode: ${comparisonMode.replace("-", " ").toUpperCase()}`, 20, yPosition)
+//         yPosition += 6
+//         pdf.text(`Number of Images: ${selectedImages.length}`, 20, yPosition)
+//         yPosition += 6
+//         pdf.text(`Zoom Level: ${zoom[0]}%`, 20, yPosition)
+//         yPosition += 6
 
-        if (comparisonMode === "overlay") {
-          pdf.text(`Overlay Opacity: ${opacity[0]}%`, 20, yPosition)
-          yPosition += 6
-        }
-        yPosition += 10
-      }
+//         if (comparisonMode === "overlay") {
+//           pdf.text(`Overlay Opacity: ${opacity[0]}%`, 20, yPosition)
+//           yPosition += 6
+//         }
+//         yPosition += 10
+//       }
 
-      // Image metadata
-      if (reportSettings.includeMetadata) {
-        pdf.setFontSize(14)
-        pdf.setFont("helvetica", "bold")
-        pdf.text("Image Information", 20, yPosition)
-        yPosition += 10
+//       // Image metadata
+//       if (reportSettings.includeMetadata) {
+//         pdf.setFontSize(14)
+//         pdf.setFont("helvetica", "bold")
+//         pdf.text("Image Information", 20, yPosition)
+//         yPosition += 10
 
-        selectedImages.forEach((image, index) => {
-          pdf.setFontSize(10)
-          pdf.setFont("helvetica", "bold")
-          pdf.text(`${index + 1}. ${image.name}`, 20, yPosition)
-          yPosition += 6
+//         selectedImages.forEach((image, index) => {
+//           pdf.setFontSize(10)
+//           pdf.setFont("helvetica", "bold")
+//           pdf.text(`${index + 1}. ${image.name}`, 20, yPosition)
+//           yPosition += 6
 
-          pdf.setFont("helvetica", "normal")
-          pdf.text(`   File Size: ${formatFileSize(image.size)}`, 20, yPosition)
-          yPosition += 6
-          pdf.text(`   File Type: ${image.file.type}`, 20, yPosition)
-          yPosition += 8
-        })
-        yPosition += 5
-      }
+//           pdf.setFont("helvetica", "normal")
+//           pdf.text(`   File Size: ${formatFileSize(image.size)}`, 20, yPosition)
+//           yPosition += 6
+//           pdf.text(`   File Type: ${image.file.type}`, 20, yPosition)
+//           yPosition += 8
+//         })
+//         yPosition += 5
+//       }
 
-      // Notes section
-      if (reportSettings.notes.trim()) {
-        pdf.setFontSize(14)
-        pdf.setFont("helvetica", "bold")
-        pdf.text("Notes", 20, yPosition)
-        yPosition += 10
+//       // Notes section
+//       if (reportSettings.notes.trim()) {
+//         pdf.setFontSize(14)
+//         pdf.setFont("helvetica", "bold")
+//         pdf.text("Notes", 20, yPosition)
+//         yPosition += 10
 
-        pdf.setFontSize(10)
-        pdf.setFont("helvetica", "normal")
-        const splitNotes = pdf.splitTextToSize(reportSettings.notes, pageWidth - 40)
-        pdf.text(splitNotes, 20, yPosition)
-        yPosition += splitNotes.length * 5 + 10
-      }
+//         pdf.setFontSize(10)
+//         pdf.setFont("helvetica", "normal")
+//         const splitNotes = pdf.splitTextToSize(reportSettings.notes, pageWidth - 40)
+//         pdf.text(splitNotes, 20, yPosition)
+//         yPosition += splitNotes.length * 5 + 10
+//       }
 
-      // Capture comparison view
-      const comparisonElement = document.getElementById("comparison-view")
-      if (comparisonElement) {
-        const canvas = await html2canvas(comparisonElement, {
-          scale: 2,
-          useCORS: true,
-          allowTaint: true,
-        })
+//       // Capture comparison view
+//       const comparisonElement = document.getElementById("comparison-view")
+//       if (comparisonElement) {
+//         const canvas = await html2canvas(comparisonElement, {
+//           scale: 2,
+//           useCORS: true,
+//           allowTaint: true,
+//         })
 
-        const imgData = canvas.toDataURL("image/png")
-        const imgWidth = pageWidth - 40
-        const imgHeight = (canvas.height * imgWidth) / canvas.width
+//         const imgData = canvas.toDataURL("image/png")
+//         const imgWidth = pageWidth - 40
+//         const imgHeight = (canvas.height * imgWidth) / canvas.width
 
-        // Check if we need a new page
-        if (yPosition + imgHeight > pageHeight - 20) {
-          pdf.addPage()
-          yPosition = 20
-        }
+//         // Check if we need a new page
+//         if (yPosition + imgHeight > pageHeight - 20) {
+//           pdf.addPage()
+//           yPosition = 20
+//         }
 
-        pdf.setFontSize(14)
-        pdf.setFont("helvetica", "bold")
-        pdf.text("Comparison View", 20, yPosition)
-        yPosition += 10
+//         pdf.setFontSize(14)
+//         pdf.setFont("helvetica", "bold")
+//         pdf.text("Comparison View", 20, yPosition)
+//         yPosition += 10
 
-        pdf.addImage(imgData, "PNG", 20, yPosition, imgWidth, imgHeight)
-      }
+//         pdf.addImage(imgData, "PNG", 20, yPosition, imgWidth, imgHeight)
+//       }
 
-      // Save the PDF
-      const fileName = `${reportSettings.reportTitle.replace(/[^a-z0-9]/gi, "_").toLowerCase()}_${now.getTime()}.pdf`
-      pdf.save(fileName)
-    } catch (error) {
-      console.error("Error generating PDF report:", error)
-      alert("Error generating PDF report. Please try again.")
-    } finally {
-      setIsGeneratingReport(false)
-    }
-  }
+//       // Save the PDF
+//       const fileName = `${reportSettings.reportTitle.replace(/[^a-z0-9]/gi, "_").toLowerCase()}_${now.getTime()}.pdf`
+//       pdf.save(fileName)
+//     } catch (error) {
+//       console.error("Error generating PDF report:", error)
+//       alert("Error generating PDF report. Please try again.")
+//     } finally {
+//       setIsGeneratingReport(false)
+//     }
+//   }
 
   return (
     <div className="min-h-screen bg-background">
@@ -430,7 +430,7 @@ export default function ImageComparisonApp() {
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={generatePDFReport}
+                        //   onClick={generatePDFReport}
                           disabled={isGeneratingReport || selectedImages.length === 0}
                         >
                           {isGeneratingReport ? (
