@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, forwardRef, useImperativeHandle } from 'react'
+import { Button } from './ui/button'
 
 interface ImageFile {
   id: string
@@ -223,35 +224,28 @@ export const ImagePositioner = forwardRef<ImagePositionerRef, ImagePositionerPro
             <label className="text-gray-300 text-sm font-medium">
               Grid:
             </label>
-            <button
+            <Button
               onClick={() => setShowGrid(!showGrid)}
-              className={`px-3 py-1 rounded text-sm font-medium transition-colors ${
-                showGrid 
-                  ? 'bg-blue-600 text-white' 
-                  : 'bg-gray-600 text-gray-300 hover:bg-gray-500'
-              }`}
+              variant={showGrid ? 'default' : 'outline'}
+              size="sm"
             >
               {showGrid ? 'Hide' : 'Show'}
-            </button>
+            </Button>
           </div>
           
-          <button
+          <Button
             onClick={resetPositions}
-            className="px-4 py-2 bg-gray-600 text-white rounded font-medium hover:bg-gray-500 transition-colors"
+            variant="outline"
           >
             Center Images
-          </button>
+          </Button>
           
-          <button
+          <Button
             onClick={() => setIsFullscreen(!isFullscreen)}
-            className={`px-4 py-2 rounded font-medium transition-colors ${
-              isFullscreen 
-                ? 'bg-red-600 text-white hover:bg-red-700' 
-                : 'bg-blue-600 text-white hover:bg-blue-700'
-            }`}
+            variant={isFullscreen ? 'destructive' : 'default'}
           >
             {isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -263,12 +257,12 @@ export const ImagePositioner = forwardRef<ImagePositionerRef, ImagePositionerPro
             <h3 className="text-xl font-semibold text-gray-100">
               Fullscreen Positioning Mode
             </h3>
-            <button
+            <Button
               onClick={() => setIsFullscreen(false)}
-              className="px-4 py-2 bg-red-600 text-white rounded font-medium hover:bg-red-700 transition-colors"
+              variant="destructive"
             >
               Exit Fullscreen
-            </button>
+            </Button>
           </div>
           
           {/* Fullscreen Controls */}
@@ -313,24 +307,21 @@ export const ImagePositioner = forwardRef<ImagePositionerRef, ImagePositionerPro
               <label className="text-gray-300 text-sm font-medium">
                 Grid:
               </label>
-              <button
+              <Button
                 onClick={() => setShowGrid(!showGrid)}
-                className={`px-3 py-1 rounded text-sm font-medium transition-colors ${
-                  showGrid 
-                    ? 'bg-blue-600 text-white' 
-                    : 'bg-gray-600 text-gray-300 hover:bg-gray-500'
-                }`}
+                variant={showGrid ? 'default' : 'outline'}
+                size="sm"
               >
                 {showGrid ? 'Hide' : 'Show'}
-              </button>
+              </Button>
             </div>
             
-            <button
+            <Button
               onClick={resetPositions}
-              className="px-4 py-2 bg-gray-600 text-white rounded font-medium hover:bg-gray-500 transition-colors"
+              variant="outline"
             >
               Center Images
-            </button>
+            </Button>
           </div>
           
           {/* Fullscreen Positioning Area */}

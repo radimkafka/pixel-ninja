@@ -111,7 +111,7 @@ function App() {
                 <div className="text-center">
                   <Button
                     onClick={handleStartComparison}
-                    className="px-6 py-3"
+                    size="lg"
                   >
                     Start Comparison
                   </Button>
