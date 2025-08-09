@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, forwardRef, useImperativeHandle } from 'react'
 
 interface ImageFile {
   id: string
@@ -16,10 +16,13 @@ interface Position {
 interface ImagePositionerProps {
   image1: ImageFile | null
   image2: ImageFile | null
-  onImagesPositioned: (image1: ImageFile | null, image2: ImageFile | null, position1: Position, position2: Position) => void
 }
 
-export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePositionerProps) {
+export interface ImagePositionerRef {
+  getCurrentPositions: () => { position1: Position; position2: Position }
+}
+
+export const ImagePositioner = forwardRef<ImagePositionerRef, ImagePositionerProps>(({ image1, image2 }, ref) => {
   const [position1, setPosition1] = useState<Position>({ x: 0, y: 0 })
   const [position2, setPosition2] = useState<Position>({ x: 0, y: 0 })
   const [isDragging, setIsDragging] = useState<'image1' | 'image2' | 'both' | null>(null)
@@ -32,6 +35,12 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
   const containerRef = useRef<HTMLDivElement>(null)
   const img1Ref = useRef<HTMLImageElement>(null)
   const img2Ref = useRef<HTMLImageElement>(null)
+
+  // Expose getCurrentPositions function to parent component
+  useImperativeHandle(ref, () => ({
+    getCurrentPositions: () => ({ position1, position2 })
+  }), [position1, position2])
+
 
   const centerImages = () => {
     if (!containerRef.current) return
@@ -59,10 +68,11 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
     }
   }, [image1, image2])
 
-  useEffect(() => {
-    // Notify parent of current positions
-    onImagesPositioned(image1, image2, position1, position2)
-  }, [image1, image2, position1, position2, onImagesPositioned])
+  // Remove automatic positioning callback - let user control when to proceed
+  // useEffect(() => {
+  //   // Notify parent of current positions
+  //   onImagesPositioned(image1, image2, position1, position2)
+  // }, [image1, image2, position1, position2, onImagesPositioned])
 
   // Add wheel event listener to prevent page scrolling
   useEffect(() => {
@@ -524,4 +534,4 @@ export function ImagePositioner({ image1, image2, onImagesPositioned }: ImagePos
       )}
     </div>
   )
-}
+})

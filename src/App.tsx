@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { ImageUpload } from './components/ImageUpload'
 import { ImageDisplay } from './components/ImageDisplay'
 import { ImageComparison } from './components/ImageComparison'
 import { ImagePositioner } from './components/ImagePositioner'
+import type { ImagePositionerRef } from './components/ImagePositioner'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './components/ui/tabs'
 import { Card, CardContent, CardHeader, CardTitle } from './components/ui/card'
 import { Button } from './components/ui/button'
@@ -23,6 +24,7 @@ function App() {
   const [position1, setPosition1] = useState({ x: 0, y: 0 })
   const [position2, setPosition2] = useState({ x: 0, y: 0 })
   const [currentStep, setCurrentStep] = useState<'upload' | 'position' | 'compare'>('upload')
+  const positionerRef = useRef<ImagePositionerRef>(null)
 
   const handleImagesSelected = (img1: ImageFile, img2: ImageFile) => {
     setImage1(img1)
@@ -31,13 +33,15 @@ function App() {
     setCurrentStep('position')
   }
 
-  const handleImagesPositioned = (img1: ImageFile | null, img2: ImageFile | null, pos1: { x: number; y: number }, pos2: { x: number; y: number }) => {
-    setPosition1(pos1)
-    setPosition2(pos2)
-    setCurrentStep('compare')
-  }
+
 
   const handleStartComparison = () => {
+    // Get current positions from the ImagePositioner component
+    if (positionerRef.current) {
+      const { position1: currentPos1, position2: currentPos2 } = positionerRef.current.getCurrentPositions()
+      setPosition1(currentPos1)
+      setPosition2(currentPos2)
+    }
     setCurrentStep('compare')
   }
 
@@ -100,7 +104,7 @@ function App() {
                     <ImagePositioner 
                       image1={image1} 
                       image2={image2} 
-                      onImagesPositioned={handleImagesPositioned}
+                      ref={positionerRef}
                     />
                   </CardContent>
                 </Card>
