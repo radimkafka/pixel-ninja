@@ -19,13 +19,26 @@ interface ImageUploadProps {
 export function ImageUpload({ onImagesSelected }: ImageUploadProps) {
   const [uploadedImages, setUploadedImages] = useState<ImageFile[]>([])
   const [isDragOver, setIsDragOver] = useState(false)
+  const [uploadError, setUploadError] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleFileUpload = (files: FileList | null) => {
     if (!files) return
 
+    // Clear any previous errors
+    setUploadError(null)
+    
+    const newImages: ImageFile[] = []
+    
+    // Process all files first
     Array.from(files).forEach((file) => {
-      if (file.type.startsWith('image/') && uploadedImages.length < 2) {
+      if (file.type.startsWith('image/') && newImages.length < 2) {
+        // Check if we already have 2 images total
+        if (uploadedImages.length + newImages.length >= 2) {
+          setUploadError('Maximum of 2 images allowed. Please remove some images first.')
+          return
+        }
+        
         const id = Math.random().toString(36).substr(2, 9)
         const url = URL.createObjectURL(file)
         const newImage: ImageFile = {
@@ -35,16 +48,20 @@ export function ImageUpload({ onImagesSelected }: ImageUploadProps) {
           name: file.name,
           size: file.size,
         }
-        
-        const updatedImages = [...uploadedImages, newImage]
-        setUploadedImages(updatedImages)
-        
-        // If we now have 2 images, automatically trigger the callback
-        if (updatedImages.length === 2) {
-          onImagesSelected(updatedImages[0], updatedImages[1])
-        }
+        newImages.push(newImage)
       }
     })
+    
+    // Update state with all new images at once
+    if (newImages.length > 0) {
+      const updatedImages = [...uploadedImages, ...newImages].slice(0, 2)
+      setUploadedImages(updatedImages)
+      
+      // If we now have 2 images, automatically trigger the callback
+      if (updatedImages.length === 2) {
+        onImagesSelected(updatedImages[0], updatedImages[1])
+      }
+    }
   }
 
   const handleDrop = (e: DragEvent) => {
@@ -64,6 +81,13 @@ export function ImageUpload({ onImagesSelected }: ImageUploadProps) {
 
   const removeImage = (id: string) => {
     setUploadedImages((prev) => prev.filter((img) => img.id !== id))
+  }
+
+  const clearAllImages = () => {
+    // Revoke all object URLs to prevent memory leaks
+    uploadedImages.forEach(img => URL.revokeObjectURL(img.url))
+    setUploadedImages([])
+    setUploadError(null)
   }
 
   const formatFileSize = (bytes: number) => {
@@ -124,11 +148,30 @@ export function ImageUpload({ onImagesSelected }: ImageUploadProps) {
           />
         </div>
 
+        {/* Error Display */}
+        {uploadError && (
+          <div className="mt-4 p-3 bg-destructive/10 border border-destructive/20 rounded-lg">
+            <p className="text-sm text-destructive">{uploadError}</p>
+          </div>
+        )}
+
         {uploadedImages.length > 0 && (
           <div className="mt-6">
-            <h4 className="text-lg font-semibold mb-4">
-              Uploaded Images ({uploadedImages.length}/2)
-            </h4>
+            <div className="flex items-center justify-between mb-4">
+              <h4 className="text-lg font-semibold">
+                Uploaded Images ({uploadedImages.length}/2)
+              </h4>
+              {uploadedImages.length > 0 && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={clearAllImages}
+                  className="text-destructive hover:text-destructive"
+                >
+                  Clear All
+                </Button>
+              )}
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {uploadedImages.map((image) => (
                 <div key={image.id} className="relative group">
