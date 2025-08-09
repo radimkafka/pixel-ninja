@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from './components/ui/tabs'
 import { Card, CardContent, CardHeader, CardTitle } from './components/ui/card'
 import { Button } from './components/ui/button'
 import { Move, ZoomIn } from 'lucide-react'
+import { ThemeToggle } from './components/ThemeToggle'
 
 interface ImageFile {
   file: File
@@ -58,14 +59,17 @@ function App() {
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto p-6">
-        <div className="mb-8 flex items-center gap-4">
-          <div className="flex items-center gap-3">
-            <img src="/pixelninja-logo.png" alt="PixelNinja Logo" width={48} height={48} className="rounded-lg" />
-            <div>
-              <h1 className="text-4xl font-bold mb-2">PixelNinja</h1>
-              <p className="text-muted-foreground">Stealthy image comparison with pixel-perfect precision</p>
+        <div className="mb-8 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3">
+              <img src="/pixelninja-logo.png" alt="PixelNinja Logo" width={48} height={48} className="rounded-lg" />
+              <div>
+                <h1 className="text-4xl font-bold mb-2">PixelNinja</h1>
+                <p className="text-muted-foreground">Stealthy image comparison with pixel-perfect precision</p>
+              </div>
             </div>
           </div>
+          <ThemeToggle />
         </div>
 
         <Tabs value={currentStep} onValueChange={(value) => setCurrentStep(value as 'upload' | 'position' | 'compare')} className="w-full">
