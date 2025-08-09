@@ -176,14 +176,10 @@ export const ImagePositioner = forwardRef<ImagePositionerRef, ImagePositionerPro
   }
 
   return (
-    <div className="max-w-6xl mx-auto p-6">
+    <div className="w-full">
       <div className="mb-6">
-        <h3 className="text-xl font-semibold text-gray-100 mb-4 text-center">
-          Position Images for Alignment
-        </h3>
-        
         {/* Controls */}
-        <div className="flex flex-wrap gap-4 justify-center items-center mb-6 p-4 bg-gray-700 rounded-lg">
+        <div className="flex flex-wrap gap-4 justify-center items-center mb-6 p-4">
           <div className="flex items-center gap-3">
             <label className="text-gray-300 text-sm font-medium">
               Zoom:
@@ -266,7 +262,7 @@ export const ImagePositioner = forwardRef<ImagePositionerRef, ImagePositionerPro
           </div>
           
           {/* Fullscreen Controls */}
-          <div className="flex flex-wrap gap-4 justify-center items-center p-4 bg-gray-700 border-b border-gray-600">
+          <div className="flex flex-wrap gap-4 justify-center items-center p-4 border-b border-gray-600">
             <div className="flex items-center gap-3">
               <label className="text-gray-300 text-sm font-medium">
                 Zoom:

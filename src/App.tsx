@@ -98,9 +98,6 @@ function App() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-sm text-muted-foreground mb-4">
-                      Drag the images to align them before comparison
-                    </p>
                     <ImagePositioner 
                       image1={image1} 
                       image2={image2} 
