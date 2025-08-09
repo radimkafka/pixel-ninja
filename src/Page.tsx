@@ -26,7 +26,7 @@ export default function ImageComparisonApp() {
   const [opacity, setOpacity] = useState([50])
   const [zoom, setZoom] = useState([100])
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [isGeneratingReport, setIsGeneratingReport] = useState(false)
+  const [isGeneratingReport] = useState(false)
   const [reportSettings, setReportSettings] = useState({
     includeMetadata: true,
     includeSettings: true,
@@ -215,7 +215,7 @@ export default function ImageComparisonApp() {
       <div className="container mx-auto p-6">
         <div className="mb-8 flex items-center gap-4">
           <div className="flex items-center gap-3">
-            <Image src="/pixelninja-icon.png" alt="PixelNinja Logo" width={48} height={48} className="rounded-lg" />
+            <img src="/pixelninja-icon.png" alt="PixelNinja Logo" width={48} height={48} className="rounded-lg" />
             <div>
               <h1 className="text-4xl font-bold mb-2">PixelNinja</h1>
               <p className="text-muted-foreground">Upload, position, and compare your images with ninja precision</p>
@@ -267,7 +267,7 @@ export default function ImageComparisonApp() {
                       {uploadedImages.map((image) => (
                         <div key={image.id} className="relative group">
                           <div className="aspect-square rounded-lg overflow-hidden border">
-                            <Image
+                            <img
                               src={image.url || "/placeholder.svg"}
                               alt={image.name}
                               width={200}
@@ -335,7 +335,7 @@ export default function ImageComparisonApp() {
                             onClick={() => toggleImageSelection(image)}
                           >
                             <div className="aspect-square rounded-lg overflow-hidden border">
-                              <Image
+                              <img
                                 src={image.url || "/placeholder.svg"}
                                 alt={image.name}
                                 width={200}
@@ -571,10 +571,10 @@ export default function ImageComparisonApp() {
                                   : "grid-cols-2"
                           }`}
                         >
-                          {selectedImages.map((image, index) => (
+                          {selectedImages.map((image) => (
                             <div key={image.id} className="space-y-2">
                               <div className="aspect-square rounded-lg overflow-hidden border bg-background">
-                                <Image
+                                <img
                                   src={image.url || "/placeholder.svg"}
                                   alt={image.name}
                                   width={400}
@@ -592,7 +592,7 @@ export default function ImageComparisonApp() {
                       {comparisonMode === "overlay" && selectedImages.length === 2 && (
                         <div className="relative p-4">
                           <div className="aspect-square rounded-lg overflow-hidden border bg-background relative">
-                            <Image
+                            <img
                               src={selectedImages[0].url || "/placeholder.svg"}
                               alt={selectedImages[0].name}
                               width={600}
@@ -600,7 +600,7 @@ export default function ImageComparisonApp() {
                               className="w-full h-full object-contain absolute inset-0"
                               style={{ transform: `scale(${zoom[0] / 100})` }}
                             />
-                            <Image
+                            <img
                               src={selectedImages[1].url || "/placeholder.svg"}
                               alt={selectedImages[1].name}
                               width={600}
@@ -626,7 +626,7 @@ export default function ImageComparisonApp() {
                           <div className="aspect-square rounded-lg overflow-hidden border bg-background relative">
                             <div className="absolute inset-0 flex">
                               <div className="w-1/2 overflow-hidden">
-                                <Image
+                                <img
                                   src={selectedImages[0].url || "/placeholder.svg"}
                                   alt={selectedImages[0].name}
                                   width={600}
@@ -636,7 +636,7 @@ export default function ImageComparisonApp() {
                                 />
                               </div>
                               <div className="w-1/2 overflow-hidden">
-                                <Image
+                                <img
                                   src={selectedImages[1].url || "/placeholder.svg"}
                                   alt={selectedImages[1].name}
                                   width={600}
