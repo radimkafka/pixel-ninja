@@ -55,10 +55,10 @@ function App() {
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 p-5">
       <header className="text-center mb-10 text-white">
         <h1 className="text-4xl font-bold mb-3 drop-shadow-lg">
-          Image Comparison Tool
+          🥷 PixelNinja
         </h1>
         <p className="text-lg opacity-90">
-          Upload, position, and compare images pixel by pixel
+          Stealthy image comparison with pixel-perfect precision
         </p>
       </header>
       
