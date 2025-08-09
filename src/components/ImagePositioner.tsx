@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect, forwardRef, useImperativeHandle } from 'react'
 import { Button } from './ui/button'
+import { Slider } from './ui/slider'
+import { Switch } from './ui/switch'
 
 interface ImageFile {
   id: string
@@ -179,19 +181,18 @@ export const ImagePositioner = forwardRef<ImagePositionerRef, ImagePositionerPro
     <div className="w-full">
       <div className="mb-6">
         {/* Controls */}
-        <div className="flex flex-wrap gap-4 justify-center items-center mb-6 p-4">
+        <div className="flex flex-wrap gap-4 justify-start items-center mb-6 p-4">
           <div className="flex items-center gap-3">
             <label className="text-gray-300 text-sm font-medium">
               Zoom:
             </label>
-            <input
-              type="range"
-              min="0.1"
-              max="10"
-              step="0.1"
-              value={zoom}
-              onChange={(e) => setZoom(parseFloat(e.target.value))}
-              className="w-24 h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer"
+            <Slider
+              value={[zoom]}
+              onValueChange={(values) => setZoom(values[0])}
+              min={0.1}
+              max={10}
+              step={0.1}
+              className="w-24"
             />
             <span className="text-gray-300 text-sm w-12">
               {Math.round(zoom * 100)}%
@@ -202,14 +203,13 @@ export const ImagePositioner = forwardRef<ImagePositionerRef, ImagePositionerPro
             <label className="text-gray-300 text-sm font-medium">
               Image 2 Opacity:
             </label>
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.1"
-              value={image2Opacity}
-              onChange={(e) => setImage2Opacity(parseFloat(e.target.value))}
-              className="w-24 h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer"
+            <Slider
+              value={[image2Opacity]}
+              onValueChange={(values) => setImage2Opacity(values[0])}
+              min={0}
+              max={1}
+              step={0.1}
+              className="w-24"
             />
             <span className="text-gray-300 text-sm w-12">
               {Math.round(image2Opacity * 100)}%
@@ -220,13 +220,10 @@ export const ImagePositioner = forwardRef<ImagePositionerRef, ImagePositionerPro
             <label className="text-gray-300 text-sm font-medium">
               Grid:
             </label>
-            <Button
-              onClick={() => setShowGrid(!showGrid)}
-              variant={showGrid ? 'default' : 'outline'}
-              size="sm"
-            >
-              {showGrid ? 'Hide' : 'Show'}
-            </Button>
+            <Switch
+              checked={showGrid}
+              onCheckedChange={setShowGrid}
+            />
           </div>
           
           <Button
@@ -262,19 +259,18 @@ export const ImagePositioner = forwardRef<ImagePositionerRef, ImagePositionerPro
           </div>
           
           {/* Fullscreen Controls */}
-          <div className="flex flex-wrap gap-4 justify-center items-center p-4 border-b border-gray-600">
+          <div className="flex flex-wrap gap-4 justify-start items-center p-4 border-b border-gray-600">
             <div className="flex items-center gap-3">
               <label className="text-gray-300 text-sm font-medium">
                 Zoom:
               </label>
-              <input
-                type="range"
-                min="0.1"
-                max="10"
-                step="0.1"
-                value={zoom}
-                onChange={(e) => setZoom(parseFloat(e.target.value))}
-                className="w-24 h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer"
+              <Slider
+                value={[zoom]}
+                onValueChange={(values) => setZoom(values[0])}
+                min={0.1}
+                max={10}
+                step={0.1}
+                className="w-24"
               />
               <span className="text-gray-300 text-sm w-12">
                 {Math.round(zoom * 100)}%
@@ -285,14 +281,13 @@ export const ImagePositioner = forwardRef<ImagePositionerRef, ImagePositionerPro
               <label className="text-gray-300 text-sm font-medium">
                 Image 2 Opacity:
               </label>
-              <input
-                type="range"
-                min="0"
-                max="1"
-                step="0.1"
-                value={image2Opacity}
-                onChange={(e) => setImage2Opacity(parseFloat(e.target.value))}
-                className="w-24 h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer"
+              <Slider
+                value={[image2Opacity]}
+                onValueChange={(values) => setImage2Opacity(values[0])}
+                min={0}
+                max={1}
+                step={0.1}
+                className="w-24"
               />
               <span className="text-gray-300 text-sm w-12">
                 {Math.round(image2Opacity * 100)}%
@@ -303,13 +298,10 @@ export const ImagePositioner = forwardRef<ImagePositionerRef, ImagePositionerPro
               <label className="text-gray-300 text-sm font-medium">
                 Grid:
               </label>
-              <Button
-                onClick={() => setShowGrid(!showGrid)}
-                variant={showGrid ? 'default' : 'outline'}
-                size="sm"
-              >
-                {showGrid ? 'Hide' : 'Show'}
-              </Button>
+              <Switch
+                checked={showGrid}
+                onCheckedChange={setShowGrid}
+              />
             </div>
             
             <Button
@@ -420,10 +412,10 @@ export const ImagePositioner = forwardRef<ImagePositionerRef, ImagePositionerPro
       )}
 
       {/* Normal Positioning Area */}
-      {!isFullscreen && (
-        <div 
-          className="relative bg-gray-900 rounded-lg overflow-hidden border border-gray-600"
-        >
+              {!isFullscreen && (
+          <div
+            className="relative bg-gray-800 rounded-lg overflow-hidden border border-gray-600"
+          >
           <div
             ref={containerRef}
             className="relative w-full h-[600px] cursor-move"
